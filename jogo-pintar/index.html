@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pintar por números</title>
+<meta name="claude:search" content="Jogo de pintar quadradinhos por números, em português. Cada quadrado tem um número e cada número é uma tinta: a pessoa escolhe a lata e pinta os quadrados até a figura aparecer. Tem seis desenhos em pixel art, dica, desfazer e progresso salvo. Fundo amarelo com latas de tinta. Também conhecido como color by number ou pixel art para colorir.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{--sun:#ffd02e;--ink:#2a1a4a;--coral:#ff5d4d;--paper:#fff;--hi:#d8c9ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sun);color:var(--ink);font:500 17px/1.4 "Baloo 2","Trebuchet MS",sans-serif;overflow-x:clip;position:relative}
+.bg{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}.splash{position:absolute}
+.s1{top:-60px;right:-60px;width:clamp(150px,24vw,230px)}.s2{bottom:-40px;left:-90px;width:380px}
+body{isolation:isolate}
+main{max-width:1060px;margin:auto;padding:20px 16px 40px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:24px;line-height:1.1;font-weight:800;margin:36px 0 12px}
+header p{margin:4px 0 16px;max-width:56ch}
+button{font:inherit;font-weight:700;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #1767ff;outline-offset:2px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
+.frame{background:#a8612d;border-radius:14px;padding:12px;box-shadow:inset 0 5px #c98146,inset 0 -5px #7d431b,0 10px 0 rgba(42,26,74,.22);width:100%;margin:auto;max-width:max(300px,calc((100svh - 190px)*var(--r,1)))}
+#board{display:grid;gap:1px;background:#cfc8dc;border:1px solid #cfc8dc;touch-action:none;user-select:none;-webkit-user-select:none;container-type:inline-size}
+#board button{all:unset;box-sizing:border-box;aspect-ratio:1;display:grid;place-items:center;background:var(--paper);color:#625879;font:700 calc(58cqw/var(--c))/1 "Baloo 2","Trebuchet MS",sans-serif;cursor:pointer;touch-action:none}
+#board .on{background:var(--hi);color:var(--ink)}
+#board .done{animation:pop .22s}
+#board .no{animation:shake .3s;background:#ffb3aa}
+#board .tip{animation:tip .5s 4;position:relative;z-index:1}
+#board button:focus-visible{outline:3px solid #1767ff;outline-offset:-1px;z-index:2;position:relative}
+@keyframes pop{from{transform:scale(.4)}60%{transform:scale(1.15)}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes tip{50%{background:var(--coral);transform:scale(1.35)}}
+#status{min-height:48px;margin:0 0 8px;font-weight:700;line-height:1.3;display:flex;align-items:center}
+#pots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pots button{background:none;border:0;border-radius:14px;padding:4px 2px;line-height:1.1;font-size:14px}
+#pots svg{display:block;width:100%;max-width:68px;margin:auto}
+#pots [aria-pressed=true]{background:var(--ink);color:#fff}
+#pots .full svg{opacity:.45}
+.bar{height:16px;border-radius:9px;background:#fff;border:3px solid var(--ink);overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .2s}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools button,#next{min-height:46px;border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:4px 10px}
+.tools button:active,#next:active{transform:translateY(4px);box-shadow:none}
+.tools button:disabled{opacity:.45;cursor:default}
+#clear{grid-column:1/-1}#clear.sure{background:var(--coral)}
+#next{width:100%;background:var(--coral);margin-bottom:12px;font-size:19px}
+[hidden]{display:none!important}
+#pics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#pics button{background:#fff;border:3px solid transparent;border-radius:14px;padding:8px;line-height:1.2;font-size:15px}
+#pics [aria-pressed=true]{border-color:var(--ink)}
+#pics canvas{display:block;width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;margin-bottom:4px}
+#pics small{display:block;font-size:13px;font-weight:500}
+.bit{position:fixed;top:-20px;width:14px;height:14px;pointer-events:none;z-index:9;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media(max-width:640px){
+ .play{grid-template-columns:minmax(0,1fr);gap:12px}.frame{padding:8px;max-width:none}
+ #pots{grid-template-columns:repeat(4,minmax(0,1fr))}#pots svg{max-width:54px}
+ #pics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#board .tip{background:var(--coral)}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><svg class="splash s1" viewBox="0 0 200 200" aria-hidden="true"><path fill="#ff5d4d" d="M100 20c22-14 36 8 54 6s34 20 22 40 14 28 4 48-30 10-40 28-6 40-22 36-8-28-26-34-34 14-50 0 6-32-4-50-18-30-2-46 42-14 64-28z"/><circle cx="58" cy="172" r="9" fill="#ff5d4d"/></svg>
+<svg class="splash s2" viewBox="0 0 200 200" aria-hidden="true"><path fill="#19b8b0" d="M90 24c24-10 30 14 50 18s40 4 40 28-16 24-12 44 2 40-20 42-28-12-48-4-42 20-58 2 2-34-8-54-20-34-2-52 36-14 58-24z"/><circle cx="170" cy="32" r="10" fill="#19b8b0"/></svg></div>
+<main>
+<header><h1>Pintar por números</h1><p>Escolha uma lata de tinta e pinte os quadrados que têm o mesmo número. Dá para arrastar.</p></header>
+<div class="play">
+ <div class="frame"><div id="board" role="group" aria-label="Quadro para pintar"></div></div>
+ <div>
+  <p id="status" role="status"></p>
+  <button id="next" hidden>Pintar o próximo desenho</button>
+  <div id="pots" role="group" aria-label="Tintas"></div>
+  <div class="bar" id="bar" role="progressbar" aria-label="Quanto já foi pintado" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div class="tools"><button id="undo">Desfazer</button><button id="hint">Dar uma dica</button><button id="clear">Limpar o desenho</button></div>
+ </div>
+</div>
+<h2>Escolha um desenho</h2>
+<div id="pics"></div>
+</main>
+<script>
+{
+// ---------- Desenhos: cada caractere é o número da tinta daquele quadrado ----------
+const mirror=(rows,extra=[])=>{const m=rows.map(r=>[...r,...[...r].reverse()]);extra.forEach(([x,y,c])=>m[y][x]=c);return m.map(r=>r.join(''))};
+const plot=(w,h,f)=>Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>f(x,y)).join(''));
+const PICS=[
+{id:'coracao',nome:'Coração',cores:['#ffc7d6','#f0304a','#a8143a','#ffffff'],mapa:['111111111111','112221122211','122222222221','124422222231','124222222231','122222222231','112222222311','111222223111','111122231111','111112311111','111111111111']},
+{id:'gato',nome:'Gato',cores:['#4fc3f7','#ff9838','#33224d','#ff8fab','#fff0d6','#c4601a'],mapa:mirror(['1111111','1211111','1221111','1242111','1242226','1222226','1222222','1223322','1223322','1222225','1225554','1225553','1122555','1112222'])},
+{id:'peixe',nome:'Peixe',cores:['#1f8fe0','#ff7a1a','#ffffff','#1d1533','#ffd02e','#a9e4ff','#22a35a'],mapa:plot(16,13,(x,y)=>{
+ if(x===4&&y===5)return 4;
+ if(((x-7)/5.3)**2+((y-6)/4.2)**2<=1)return x===6||x===10?3:2;
+ if(x>=12&&x<=14&&Math.abs(y-6)<=x-11)return 5;
+ if((y===1&&x>=7&&x<=9)||(y===11&&x>=7&&x<=8))return 5;
+ if((x===1&&(y===1||y===4))||(x===2&&y===2))return 6;
+ if((x===1&&y>9)||(x===2&&y>10)||(x===14&&y>9)||(x===13&&y>10)||y===12)return 7;
+ return 1})},
+{id:'cogumelo',nome:'Cogumelo',cores:['#8fd8ff','#e8323c','#ffffff','#ffe2b0','#3a2348','#43b649'],mapa:mirror(['11111111','11111122','11112222','11122223','11222233','12332233','12333222','12333222','12332222','11222222','11114444','11114454','11114454','11144444','66644444','66666666'])},
+{id:'foguete',nome:'Foguete',cores:['#2b2670','#f4f1ff','#f0364a','#3ec6f0','#ff8a1f','#ffe14a'],mapa:mirror(['11111111','11111113','11111133','11111333','11111222','11111222','11112244','11112244','11112222','11112222','11132222','11332222','13332222','13311222','13111333','11111566','11111156','11111115'],[[1,2,6],[13,3,6],[3,6,6],[14,8,6],[2,16,6],[13,16,6]])},
+{id:'barco',nome:'Barco',cores:['#ff7a6b','#ffb07a','#ffe45c','#ffffff','#7a4420','#c22745','#1767a8','#6cc5e8'],mapa:plot(16,16,(x,y)=>{
+ if(x===6&&y>=1&&y<=10)return 5;
+ if(y>=2&&y<=9&&x<6&&x>=6-(y-1)/2)return 4;
+ if(y>=3&&y<=9&&x>6&&x<=6+(y-2)/1.8)return 4;
+ if((y===11&&x>=2&&x<=11)||(y===12&&x>=3&&x<=10))return 6;
+ if(y>=11)return (x*3+y*5)%11<2?8:7;
+ if((x-11.5)**2+(y-5.5)**2<=10)return 3;
+ return y<5?1:2})}
+];
+const $=i=>document.getElementById(i),KEY='pintar-por-numeros';
+const board=$('board'),pots=$('pots');
+let S={cur:'coracao',feito:{}},P,nums,done,cells=[],sel=1,past=[],stroke=null,last=-1,msg='',sure=0;
+
+const inkOn=h=>{const n=parseInt(h.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>140?'#2a1a4a':'#fff'};
+const left=n=>nums.reduce((t,v,i)=>t+(v===n&&!done[i]),0);
+const save=()=>{S.feito[P.id]=done.map(Number).join('');try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const saved=p=>{const t=p.mapa.join('').length,s=S.feito[p.id];return typeof s==='string'&&s.length===t?[...s].map(c=>c==='1'):Array(t).fill(false)};
+
+function open(id){
+ P=PICS.find(p=>p.id===id)||PICS[0];S.cur=P.id;
+ nums=[...P.mapa.join('')].map(Number);done=saved(P);past=[];msg='';
+ const w=P.mapa[0].length;
+ board.style.gridTemplateColumns=`repeat(${w},minmax(0,1fr))`;board.style.setProperty('--c',w);
+ board.parentNode.style.setProperty('--r',w/P.mapa.length);
+ board.innerHTML=nums.map((n,i)=>`<button data-i="${i}" tabindex="${i?-1:0}"></button>`).join('');
+ cells=[...board.children];
+ sel=P.cores.findIndex((_,k)=>left(k+1))+1||1;
+ save();draw();
+}
+function cell(i){
+ const c=cells[i],n=nums[i],d=done[i];
+ c.textContent=d?'':n;c.style.background=d?P.cores[n-1]:'';
+ c.classList.toggle('on',!d&&n===sel);if(!d)c.classList.remove('done');
+ c.setAttribute('aria-label',`Linha ${(i/P.mapa[0].length|0)+1}, coluna ${i%P.mapa[0].length+1}, número ${n}${d?', pintado':''}`);
+}
+function draw(){cells.forEach((_,i)=>cell(i));side();gallery()}
+function side(){
+ const focus=document.activeElement?.dataset?.n;
+ pots.innerHTML=P.cores.map((c,k)=>{const n=k+1,f=left(n);return `<button data-n="${n}" class="${f?'':'full'}" aria-pressed="${n===sel}" aria-label="Tinta ${n}, ${f?'faltam '+f:'pronta'}">
+<svg viewBox="0 0 64 62" aria-hidden="true"><path d="M8 15C8-3 56-3 56 15" fill="none" stroke="#8b86a0" stroke-width="3"/><path d="M6 15v38c0 10 52 10 52 0V15z" fill="#e9e6f2"/><path d="M46 15h12v38c0 4-6 6-12 7z" fill="#bcb6cf"/><path d="M6 15h52v26c0 7-8 7-8 0 0-5-6-5-6 1v6c0 7-9 7-9 0v-5c0-5-7-5-7 0 0 7-9 7-9 0s-6-5-6 0c0 5-7 5-7-1z" fill="${c}" stroke="#2a1a4a" stroke-width="1.5"/><ellipse cx="32" cy="15" rx="26" ry="7" fill="${c}" stroke="#2a1a4a" stroke-width="2.5"/><text x="32" y="40" text-anchor="middle" font-size="23" font-weight="800" font-family="'Baloo 2',sans-serif" fill="${inkOn(c)}">${n}</text></svg>${f?'faltam '+f:'pronta'}</button>`}).join('');
+ if(focus)pots.querySelector(`[data-n="${focus}"]`)?.focus();
+ const t=done.filter(Boolean).length,pc=Math.floor(t/done.length*100),win=t===done.length;
+ $('bar').firstChild.style.width=pc+'%';$('bar').setAttribute('aria-valuenow',pc);
+ $('status').textContent=win?`${P.nome}: desenho pronto!`:msg||`Tinta ${sel} na mão. Pinte os quadrados com o número ${sel}.`;
+ $('next').hidden=!win||!PICS.some(p=>!saved(p).every(Boolean));
+ $('undo').disabled=!past.length;$('hint').disabled=win;$('clear').disabled=!t;
+ $('clear').textContent=sure?'Apagar tudo mesmo?':'Limpar o desenho';$('clear').classList.toggle('sure',!!sure);
+}
+function gallery(){
+ $('pics').innerHTML=PICS.map(p=>{const d=saved(p),t=d.filter(Boolean).length;return `<button data-p="${p.id}" aria-pressed="${p===P}"><canvas width="${p.mapa[0].length}" height="${p.mapa.length}"></canvas>${p.nome}<small>${t===d.length?'pronto':t?Math.floor(t/d.length*100)+'% pintado':d.length+' quadrados'}</small></button>`}).join('');
+ PICS.forEach((p,k)=>{const g=$('pics').children[k].firstChild.getContext('2d'),d=saved(p),w=p.mapa[0].length;
+  [...p.mapa.join('')].forEach((n,i)=>{g.fillStyle=d[i]?p.cores[n-1]:(i%w+(i/w|0))%2?'#e6e1f0':'#f5f2fa';g.fillRect(i%w,i/w|0,1,1)})});
+}
+function pick(n){sel=n;msg=left(n)?'':`A tinta ${n} já está pronta. Escolha outra lata.`;sure=0;cells.forEach((_,i)=>cell(i));side()}
+function flash(i,k){const c=cells[i];c.classList.remove(k);void c.offsetWidth;c.classList.add(k);setTimeout(()=>c.classList.remove(k),k==='tip'?2000:350)}
+// first = toque direto: avisa se o número não combina. Ao arrastar, só ignora.
+function paint(i,first){
+ if(done[i])return;
+ if(nums[i]!==sel){if(first){flash(i,'no');msg=`Esse quadrado é da tinta ${nums[i]}. Você está com a ${sel}.`;side()}return}
+ done[i]=true;stroke.push(i);msg='';sure=0;cell(i);cells[i].classList.add('done');side();
+}
+function finish(){
+ if(!stroke)return;const s=stroke;stroke=null;last=-1;if(!s.length)return;
+ past.push(s);save();
+ if(done.every(Boolean))party();
+ else if(!left(sel)){const old=sel,k=P.cores.length;do sel=sel%k+1;while(!left(sel));msg=`Tinta ${old} pronta! Agora é a ${sel}.`;cells.forEach((_,i)=>cell(i))}
+ side();gallery();
+}
+function party(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<50;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${Math.random()*96}%;background:${P.cores[i%P.cores.length]};animation-delay:${Math.random()*.8}s`;document.body.append(b);setTimeout(()=>b.remove(),3400)}
+}
+const at=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.parentNode===board?+e.dataset.i:-1};
+let px=0,py=0;
+board.addEventListener('pointerdown',e=>{
+ if(e.button||stroke)return;const i=at(e.clientX,e.clientY);if(i<0)return;
+ try{board.setPointerCapture(e.pointerId)}catch{}
+ stroke=[];last=i;px=e.clientX;py=e.clientY;paint(i,true)});
+board.addEventListener('pointermove',e=>{
+ if(!stroke)return;
+ // percorre o caminho todo para não pular quadrados quando o dedo vai rápido
+ const dx=e.clientX-px,dy=e.clientY-py,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));
+ for(let k=1;k<=n;k++){const i=at(px+dx*k/n,py+dy*k/n);if(i>=0&&i!==last){last=i;paint(i)}}
+ px=e.clientX;py=e.clientY});
+board.addEventListener('pointerup',finish);board.addEventListener('pointercancel',finish);board.addEventListener('lostpointercapture',finish);
+board.addEventListener('keydown',e=>{
+ const i=+e.target.dataset.i,w=P.mapa[0].length;if(isNaN(i))return;
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!stroke){stroke=[];paint(i,true);finish()}return}
+ const j={ArrowLeft:i%w?i-1:i,ArrowRight:(i+1)%w?i+1:i,ArrowUp:i-w,ArrowDown:i+w}[e.key];
+ if(j===undefined)return;e.preventDefault();
+ if(cells[j]){cells[i].tabIndex=-1;cells[j].tabIndex=0;cells[j].focus()}});
+addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+ if(e.ctrlKey||e.metaKey||e.altKey||stroke)return;
+ const n=+e.key;if(n>=1&&n<=P.cores.length)pick(n)});
+pots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.n)});
+$('pics').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
+function go(id){sure=0;open(id);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function undo(){if(stroke||!past.length)return;const s=past.pop();s.forEach(i=>done[i]=false);sel=nums[s[0]];msg='';sure=0;save();draw()}
+$('undo').onclick=undo;
+$('hint').onclick=()=>{if(!left(sel))pick(P.cores.findIndex((_,k)=>left(k+1))+1);const o=nums.flatMap((n,i)=>n===sel&&!done[i]?[i]:[]);flash(o[Math.random()*o.length|0],'tip')};
+$('clear').onclick=()=>{if(!sure){sure=1;side();return}sure=0;done.fill(false);past=[];msg='';sel=1;save();draw()};
+$('next').onclick=()=>{const k=PICS.indexOf(P),r=[...PICS.slice(k+1),...PICS.slice(0,k)].find(p=>!saved(p).every(Boolean));if(r)go(r.id)};
+
+const start=d=>{
+ let s=d?.feito?d:null;
+ if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s?.feito&&typeof s.feito==='object')S={cur:s.cur,feito:s.feito};
+ open(S.cur)};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
