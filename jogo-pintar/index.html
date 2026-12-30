@@ -5,11 +5,22 @@
 <title>Pintar por números</title>
 <meta name="claude:search" content="Jogo de pintar por números em pixel art, em português. A pessoa escolhe uma foto feita de milhares de quadradinhos numerados, dá zoom, escolhe a cor nas bolinhas numeradas e pinta arrastando até a foto aparecer. Também transforma uma foto do aparelho em desenho para pintar. Visual branco e cinza, com paleta de bolinhas embaixo. Também conhecido como color by number ou pixel art para colorir.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pintar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
 <style>
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(fontes/jost-400.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(fontes/jost-500.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:600;font-display:swap;src:url(fontes/jost-600.woff2) format("woff2")}
 :root{--ink:#26262a;--mid:#66666e;--line:#8a8a90;--tray:#f0f0ee}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%}button{-webkit-tap-highlight-color:transparent}
 body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:400 17px/1.45 Jost,"Century Gothic",Futura,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #1767ff;outline-offset:2px}
@@ -29,6 +40,7 @@ h2{font-size:24px;line-height:1.1;font-weight:600;margin:32px 0 12px}
 .card small{display:block;font-size:14px;font-weight:400;color:var(--mid)}
 .card .del{border:0;background:none;padding:0;min-height:44px;font-size:14px;color:var(--mid);text-decoration:underline}
 .card .del.sure{color:#b3261e;font-weight:600}
+#app{display:flex;gap:14px;align-items:center;margin:20px 0 0;padding:14px 16px;background:var(--tray);border-radius:14px;max-width:520px}#app img{width:56px;border-radius:13px;flex:none}
 #home footer{margin-top:36px;font-size:14px;color:var(--mid);max-width:75ch}
 /* jogo */
 #game{height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -82,6 +94,7 @@ fieldset button[aria-pressed=true]{border-color:var(--ink);background:var(--ink)
  <button class="pill" id="up"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 5 5"/></svg>Usar uma foto minha</button>
  <input type="file" id="file" accept="image/*" hidden aria-label="Escolher foto">
  <p id="err" role="alert"></p>
+ <div id="app" hidden><img src="icones/icone-180.png" alt=""><span><b>Instale no seu iPhone.</b> No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</span></div>
  <section id="mine" hidden><h2>Minhas fotos</h2><div class="grid" id="g0"></div></section>
  <h2>Fotos</h2><div class="grid" id="g1"></div>
  <h2>Desenhos rápidos</h2><div class="grid easy" id="g2"></div>
@@ -370,6 +383,15 @@ $('yes').onclick=()=>{
  const p={id:'minha-'+Date.now(),nome:'Minha foto '+n,...made};S.fotos.unshift(p);const ok=store();$('dlg').close();play(p);
  if(!ok)say('Este navegador não deixou salvar a foto. Ela some ao fechar.');
 };
+
+// ---------- App instalado: funciona sem internet ----------
+if(!window.claude&&self===top&&isSecureContext){
+ navigator.serviceWorker?.register('sw.js').catch(()=>{});
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+ $('app').hidden=!ios||app;
+ if(app)navigator.storage?.persist?.().catch(()=>{});
+}
 
 // ---------- Começo ----------
 const start=d=>{
