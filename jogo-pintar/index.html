@@ -193,17 +193,15 @@ h1,h2,#hero strong,.tile b,#lv,#rank,#end>span,#pct,.pop{font-family:Pixel,Jost,
 @media(prefers-reduced-motion:no-preference){:is(.round,.pill,.play,#cf button,#tools button,.page button):active{transform:translateY(3px)}}
 @media(max-height:620px) and (orientation:portrait){#tools button{min-height:50px}.page{gap:2px 4px;padding:2px 8px}.page button{width:min(100%,56px)}#game header{padding:6px 12px}}
 @media(max-height:500px) and (orientation:landscape){#end{padding:12px 20px}#end>span{font-size:30px}.play{min-height:50px}#tools button{min-height:50px}}
-/* ===== pintar e assistir: vídeo, cores, foto e ferramentas, de cima para baixo ===== */
-#game header{gap:10px}#pct{text-align:right}
-#tv{display:flex;gap:8px;padding:0 12px 6px;align-items:flex-start}#scr{flex:0 1 auto;height:min(27dvh,46vw);aspect-ratio:16/9;background:#111;overflow:hidden}
-#scr>*{display:block;width:100%;height:100%;border:0;object-fit:contain;background:#111}#tvb{display:grid;gap:8px;margin-left:auto}#tv .round::after{left:auto!important;right:0}
-#ask{flex:1;max-width:520px;margin:0;font-weight:500;font-size:16px;line-height:1.2}#ask>div{display:flex;gap:6px;margin:6px 0 8px}#ask .pill{font-size:16px;padding:4px 14px 9px;min-height:48px}
-#link{flex:1;height:48px;padding:0 10px;border:3px solid var(--ink);border-radius:0;background:#fff;color:inherit;font:inherit}#mov{width:100%;background:#fff!important}#tverr{margin:6px 0 0;color:#a3160f}#tverr:empty{display:none}
+/* ===== espaço para o vídeo minimizado: espaço, barra, cores, foto e ferramentas ===== */
+#game header{gap:10px}#pct{text-align:right}#film[aria-pressed=true]{background:var(--go)!important;color:#fff}
+#tv{flex:none;position:relative;height:min(var(--tv,190px),46dvh);background:#26262a;color:#c9c9d0;display:grid;place-items:center;text-align:center;font-size:16px}#tv p{margin:0 20px 24px}
+#grip{position:absolute;left:50%;bottom:0;width:160px;height:44px;margin-left:-80px;display:grid;place-items:end center;padding-bottom:8px;touch-action:none;cursor:ns-resize;z-index:2}#grip i{width:64px;height:8px;background:#fff}
 .tv #sheet{display:contents}.tv #tray{order:1;background:#fff}.tv #stage{order:2}.tv #tools{order:3;background:#fff;max-width:none;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}.tv #dots{display:none}.tv #won,.tv #end{order:4}
 .tv #pal{scroll-snap-type:none;padding:3px 6px}.tv .page{display:flex;flex:none;gap:2px;padding:0 1px}.tv .page button{flex:none;width:52px}.tv .page button b{font-size:21px}
 .tv #tools button{min-height:50px;max-width:none}.tv #tools svg{width:22px}
-.tv #end{padding:16px 20px 18px;gap:8px}.tv #end>span{font-size:28px}.tv #end :is(.xp,#elv,#sum),.tv #end>.xp{display:none}
-@media(max-height:500px) and (orientation:landscape){.tv#game{grid-template:auto auto auto 1fr/minmax(0,1fr) min(340px,46vw)}#tv{grid-row:2;padding:0 8px 4px}#scr{height:min(38dvh,24vw)}.tv #tray{grid-column:2;grid-row:3}.tv #tools{grid-column:2;grid-row:4;align-self:start;padding:4px 6px}.tv #end{grid-row:3/-1}}
+.tv #end{padding:16px 20px 18px;gap:8px}.tv #end>span{font-size:28px}.tv #end :is(#elv,#sum),.tv #end>.xp{display:none}
+@media(max-height:500px) and (orientation:landscape){.tv#game{grid-template:auto auto auto 1fr/minmax(0,1fr) min(340px,46vw)}#tv{grid-row:1;height:min(var(--tv,190px),calc(100dvh - 188px))}.tv header{grid-row:2}.tv #tray{grid-column:2;grid-row:3}.tv #tools{grid-column:2;grid-row:4;align-self:start;padding:3px 6px}.tv #end{grid-row:3/-1;padding:6px 12px}.tv #end>span{display:none}}
 </style>
 </head>
 <body>
@@ -228,18 +226,13 @@ h1,h2,#hero strong,.tile b,#lv,#rank,#end>span,#pct,.pop{font-family:Pixel,Jost,
  <div class="grid" id="g4"></div>
 </main>
 <div id="game" hidden>
+ <div id="tv" hidden><p>Deixe o vídeo minimizado aqui</p><div id="grip" role="slider" tabindex="0" aria-label="Tamanho do espaço do vídeo" aria-orientation="vertical"><i></i></div></div>
  <header>
   <button class="round" id="back" aria-label="Voltar aos desenhos" data-tip="Voltar"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div id="bar" role="progressbar" aria-label="Quanto já foi pintado" aria-valuemin="0" aria-valuemax="100"><i></i></div><span id="pct" aria-hidden="true"></span>
-  <button class="round" id="film" aria-label="Pintar assistindo um vídeo" data-tip="Pintar e assistir"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="1.5"/><path d="M10.5 8.7v5.6l4.6-2.8zM8 21h8"/></svg></button>
+  <button class="round" id="film" aria-pressed="false" aria-label="Espaço para o vídeo minimizado" data-tip="Espaço para vídeo"><svg viewBox="0 0 24 24"><path d="M21 10V5H3v13h7"/><rect x="13" y="13" width="8.5" height="6" fill="currentColor"/></svg></button>
   <button class="round" id="fit" aria-label="Ver a foto inteira" data-tip="Ver a foto inteira"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
  </header>
- <section id="tv" aria-label="Vídeo" hidden>
-  <div id="scr"></div>
-  <form id="ask"><label for="link">Cole um link do YouTube</label><div><input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" enterkeyhint="go" placeholder="https://youtu.be/…"><button class="pill" id="see">Assistir</button></div><button type="button" class="pill soft" id="mov">Escolher vídeo do celular</button><p id="tverr" role="alert"></p></form>
-  <div id="tvb"><button class="round" id="tvx" aria-label="Fechar vídeo" data-tip="Fechar vídeo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="round" id="tvc" aria-label="Trocar vídeo" data-tip="Trocar vídeo"><svg viewBox="0 0 24 24"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button></div>
-  <input type="file" id="movf" accept="video/*" hidden aria-label="Escolher vídeo">
- </section>
  <div id="stage"><canvas id="cv" tabindex="0" role="application" aria-label="Quadro para pintar. Use as setas para andar, Enter para pintar, mais e menos para o zoom."></canvas><div id="msg" role="status"></div><div id="fx" aria-hidden="true"></div></div>
  <div id="sheet"><div id="tools">
   <button id="undo"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/></svg>Desfazer</button>
@@ -308,7 +301,8 @@ async function points(){ // primeira vez: conta o que já estava pintado
  for(const k of Object.keys(S.feito)){try{const p=await find(k);if(p)t+=got(p).reduce((a,b)=>a+b,0)}catch{}}
  S.pts+=t;store();if(!$('home').hidden)me();
 }
-let tv=false; // vídeo aberto: o jogo fica sem som para não atrapalhar
+let tv=false; // espaço do vídeo aberto: o jogo fica sem som para não atrapalhar
+try{navigator.audioSession.type='ambient'}catch{} // os sons do jogo nunca pausam o vídeo de outro app
 let ac=null,mute=false,lastB=0;try{mute=!!localStorage.getItem('pintar-sem-som')}catch{}
 const wake=()=>{if(mute||tv)return;try{ac||=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}};
 for(const t of['pointerup','touchend','click'])addEventListener(t,wake,{passive:true});
@@ -363,7 +357,7 @@ function party(){
  if(past.length)$('won').innerHTML=Array.from({length:44},(_,i)=>`<i style="--c:${c[i%c.length]};left:${(i*37)%100}%;--d:${1.8+i%7*.25}s;--w:${i%11*.09}s;--r:${i%2?'':'-'}${200+i*9}deg"></i>`).join('');
 }
 function home(){
- hush(); P=C=null;show('home');if(S.pts>=0)me();
+ P=C=null;show('home');if(S.pts>=0)me();
  $('mine').hidden=!S.fotos.length;put($('g0'),S.fotos,home);put($('g2'),FAST,home);
  const keys=Object.keys(S.feito);
  $('g1').replaceChildren(...CATS.map((c,i)=>{
@@ -393,7 +387,7 @@ function list(c,l){
  if(!f.length)$('g4').innerHTML=`<p id="none">${want==='#prontas'?'Nenhuma foto pronta aqui ainda.':'Nenhuma foto começada aqui ainda.'} Escolha “Todas” para ver a lista inteira.</p>`;
 }
 function cat(c){
- hush();P=null;C=c;show('cat');$('cname').textContent=c.nome;$('cinfo').textContent=c.n+' fotos';$('cerr').hidden=$('cf').hidden=true;$('g4').replaceChildren();
+ P=null;C=c;show('cat');$('cname').textContent=c.nome;$('cinfo').textContent=c.n+' fotos';$('cerr').hidden=$('cf').hidden=true;$('g4').replaceChildren();
  if(!seen){scrollTo(0,0);$('cname').focus({preventScroll:true})}
  const here=()=>C===c&&!P,wait=setTimeout(()=>{if(!here())return; // só aparece se passar de 0,1 s
   $('g4').setAttribute('aria-busy','true');$('cinfo').textContent='Carregando '+c.n+' fotos…';
@@ -570,7 +564,7 @@ cv.addEventListener('keydown',e=>{
  else if((e.key==='Enter'||e.key===' ')&&!stroke&&!won()){e.preventDefault();showCur=true;stroke=[];touch(cur);endStroke()}
 });
 addEventListener('keydown',e=>{
- if(!P||$('dlg').open||e.target.closest?.('#tv'))return;
+ if(!P||$('dlg').open||e.target.id==='grip')return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
  else if(e.ctrlKey||e.metaKey||e.altKey)return;
  else if(e.key==='+'||e.key==='=')$('more').click();else if(e.key==='-')$('less').click();
@@ -587,28 +581,20 @@ $('hint').onclick=()=>{say(''); // o quadradinho que falta mais perto do centro 
  const x=(vw/2-v.x)/v.s,y=(vh/2-v.y)/v.s;let b=-1,m=1/0;
  nums.forEach((n,i)=>{if(n===sel&&!done[i]){const d=(i%W+.5-x)**2+((i/W|0)+.5-y)**2;if(d<m){m=d;b=i}}});
  if(b<0)return;ring=b;look(b,Math.max(v.s,Math.min(GO,maxS())));setTimeout(()=>{if(ring===b){ring=null;redraw()}},2500)};
-// ---------- Pintar e assistir ----------
-let movie=''; // endereço do vídeo do celular aberto agora
+// ---------- Espaço para o vídeo minimizado de outro app (Prime Video, YouTube…) ----------
+// O site não consegue saber onde está a janelinha; por isso o tamanho é da pessoa e fica guardado.
+let tall=190;
 function reveal(){const b=$('pal').querySelector(`[data-n="${sel}"]`),p=$('pal');if(b)p.scrollLeft+=b.getBoundingClientRect().left-p.getBoundingClientRect().left-p.clientWidth/2+26}
-function ytId(t){ // aceita os vários jeitos de link do YouTube, mesmo no meio de um texto colado
- return(t.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/|v\/))([\w-]{11})(?![\w-])/i)||[])[1]||''}
-function unload(){$('scr').replaceChildren();if(movie)URL.revokeObjectURL(movie);movie=''}
-function ask(t=''){unload();$('scr').hidden=$('tvc').hidden=true;$('ask').hidden=false;$('tverr').textContent=t}
-function screen(el){unload();$('scr').append(el);$('ask').hidden=true;$('scr').hidden=$('tvc').hidden=false;$('tverr').textContent=''}
-function telly(on){tv=on;$('game').classList.toggle('tv',on);$('tv').hidden=!on;$('film').hidden=on;if(on){ac?.suspend?.();ask();let l='';try{l=localStorage.getItem('pintar-video')||''}catch{}$('link').value=l;reveal()}else{unload();$('pal').scrollLeft=Math.floor((sel-1)/10)*$('pal').clientWidth;dots();$('film').focus({preventScroll:true})}}
-function hush(){ // saiu da tela de pintar: pausa o vídeo
- $('scr').querySelector('video')?.pause();$('scr').querySelector('iframe')?.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}','*')}
-$('film').onclick=()=>telly(true);$('tvx').onclick=()=>telly(false);$('tvc').onclick=()=>ask();
-$('ask').onsubmit=e=>{e.preventDefault();const t=$('link').value.trim(),id=ytId(t);
- if(!id){$('tverr').textContent=t?'Este link não é de um vídeo do YouTube. No YouTube, toque em Compartilhar e em Copiar link.':'Cole um link primeiro.';return}
- if(!navigator.onLine){$('tverr').textContent='Você está sem internet. Dá para usar um vídeo do celular.';return}
- try{localStorage.setItem('pintar-video','https://youtu.be/'+id)}catch{}$('link').blur();
- const f=document.createElement('iframe');f.title='Vídeo do YouTube';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
- f.src=`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;screen(f)};
-$('mov').onclick=()=>$('movf').click();
-$('movf').onchange=()=>{const a=$('movf').files[0];$('movf').value='';if(!a)return;
- const m=document.createElement('video');m.controls=m.playsInline=m.autoplay=true;m.setAttribute('playsinline','');screen(m);movie=m.src=URL.createObjectURL(a);
- m.onerror=()=>{if(m.isConnected)ask('Não consegui abrir este vídeo. Tente outro.')};m.play().catch(()=>{})};
+const keep=()=>{try{localStorage.setItem('pintar-espaco',(tv?'':'-')+tall)}catch{}};
+function room(h){tall=Math.round(Math.max(110,Math.min(innerHeight*.46,h)));$('game').style.setProperty('--tv',tall+'px');const g=$('grip');g.setAttribute('aria-valuemin',110);g.setAttribute('aria-valuemax',Math.round(innerHeight*.46));g.setAttribute('aria-valuenow',tall)}
+function space(on){tv=on;$('game').classList.toggle('tv',on);$('tv').hidden=!on;$('film').setAttribute('aria-pressed',on);if(on)ac?.suspend?.();
+ if(P){if(on)reveal();else{$('pal').scrollLeft=Math.floor((sel-1)/10)*$('pal').clientWidth;dots()}}}
+{let l='';try{l=localStorage.getItem('pintar-espaco')||''}catch{}if(l)room(Math.abs(+l)||190);if(+l>0)space(true)}
+$('film').onclick=()=>{space(!tv);keep()};
+{const g=$('grip');let y=null,h=0;
+ g.onpointerdown=e=>{y=e.clientY;h=$('tv').clientHeight;try{g.setPointerCapture(e.pointerId)}catch{}};
+ g.onpointermove=e=>{if(y!==null)room(h+e.clientY-y)};g.onpointerup=g.onpointercancel=()=>{if(y!==null){y=null;keep()}};
+ g.onkeydown=e=>{const d={ArrowUp:-10,ArrowDown:10}[e.key];if(d){e.preventDefault();room(tall+d);keep()}}}
 $('back').onclick=$('again').onclick=()=>{endStroke();C?cat(C):home()};
 $('nextp').onclick=async()=>{ // a próxima ainda não terminada da mesma categoria
  const p=P,l=FAST.includes(p)?FAST:S.fotos.includes(p)?S.fotos:await load(p.id.split('-')[0]).catch(()=>[]),i=l.findIndex(q=>q.id===p.id);
