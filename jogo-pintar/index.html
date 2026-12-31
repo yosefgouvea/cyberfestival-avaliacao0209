@@ -402,7 +402,7 @@ const NEAR=17,GO=30; // tamanho do quadradinho a partir do qual dá para ler e p
 const fitS=()=>Math.min(vw/W,vh/H),maxS=()=>Math.max(56,fitS());
 function clamp(){
  v.s=Math.min(maxS(),Math.max(fitS(),v.s));
- const w=W*v.s,h=H*v.s,m=v.s>fitS()*1.02?40:0; // folga para alcançar as bordas
+ const w=W*v.s,h=H*v.s,m=v.s>fitS()*1.02?70:0; // folga para alcançar as bordas
  v.x=w<=vw?(vw-w)/2:Math.min(m,Math.max(vw-w-m,v.x));
  v.y=h<=vh?(vh-h)/2:Math.min(m,Math.max(vh-h-m,v.y));
 }
@@ -497,10 +497,19 @@ function undo(){
 // ---------- Dedos e mouse ----------
 const fingers=new Map();let mode='',start0=null,lastP=null,pinch=null;
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const letGo=()=>{fingers.clear();mode='';pinch=null;if(stroke)endStroke()};
+addEventListener('pagehide',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});
+function aim(x,y){ // toque que caiu até 14 px fora: vale o quadradinho da cor escolhida mais perto
+ const i=hit(x,y);if(i>=0&&!done[i]&&nums[i]===sel)return i;
+ let b=i,m=14;const a=Math.floor((x-v.x)/v.s),c=Math.floor((y-v.y)/v.s);
+ for(let q=a-1;q<=a+1;q++)for(let w=c-1;w<=c+1;w++){if(q<0||w<0||q>=W||w>=H)continue;const k=w*W+q;if(done[k]||nums[k]!==sel)continue;
+  const X=v.x+q*v.s,Y=v.y+w*v.s,d=Math.hypot(Math.max(X-x,0,x-X-v.s),Math.max(Y-y,0,y-Y-v.s));if(d<m){m=d;b=k}}
+ return b}
 const near=()=>v.s>=Math.min(NEAR,maxS());
 const won=()=>!rest.some(r=>r);
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button===2)return;
+ if(e.isPrimary&&fingers.size)letGo(); // primeiro dedo de um toque novo: qualquer outro guardado é resto de um toque que o iPhone não avisou que acabou
  const p=pos(e);fingers.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch{}
  cancelAnimationFrame(anim);showCur=false;
  if(fingers.size===2){
@@ -528,9 +537,9 @@ const lift=e=>{
  if(!fingers.delete(e.pointerId))return;
  if(mode==='pinch'){if(!fingers.size)mode='';return}
  if(mode==='paint')endStroke();
- else if(mode==='tap'&&e.type==='pointerup'&&start0&&!won()){const i=hit(start0.x,start0.y);
+ else if(mode==='tap'&&e.type==='pointerup'&&start0&&!won()){const i=near()?aim(start0.x,start0.y):-1;
   if(!near()){say('');zoomAt(Math.min(GO,maxS()),start0.x,start0.y,true)}
-  else if(i>=0&&!done[i])touch(i)}
+  else if(i>=0&&!done[i]){const own=nums[i]===sel;if(own)stroke=[];touch(i);if(own){side();endStroke()}}}
  mode='';
 };
 for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,lift);
