@@ -1,5 +1,5 @@
 // Guarda o jogo no aparelho para abrir sem internet. Ao mudar a lista de arquivos, aumente a versão.
-const CACHE='pintar-v4';
+const CACHE='pintar-v5';
 const FILES=['./','desenhos.js','fotos/indice.js','app.webmanifest','fontes/jost-400.woff2','fontes/jost-500.woff2','fontes/jost-600.woff2','fontes/pixelify-700.woff2','icones/icone-180.png','icones/icone-192.png','icones/icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pintar-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
