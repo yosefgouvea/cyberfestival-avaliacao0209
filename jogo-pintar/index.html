@@ -27,27 +27,37 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* galeria */
-#home{max-width:1080px;margin:auto;padding:28px 16px 40px}
+#home,#cat{max-width:1080px;margin:auto;padding:28px 16px 40px}
 h1{font-size:clamp(34px,7vw,48px);line-height:1.05;font-weight:600;margin:0 0 6px}
-h2{font-size:24px;line-height:1.1;font-weight:600;margin:32px 0 12px}
-#home>p{margin:0 0 18px;max-width:60ch;color:var(--mid)}
+h2{font-size:24px;line-height:1.1;font-weight:600;margin:28px 0 12px}
+#home>p{margin:0 0 14px;max-width:60ch;color:var(--mid)}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:8px 24px;border:0;border-radius:25px;background:var(--ink);color:#fff;font-weight:500;font-size:18px}
 .pill.soft{background:#e4e4e2;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
 .grid.easy{grid-template-columns:repeat(6,minmax(0,1fr))}
 .card .open{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font-weight:500;line-height:1.3}
 .card canvas{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:var(--tray);image-rendering:pixelated;margin-bottom:8px}
-.card small{display:block;font-size:14px;font-weight:400;color:var(--mid)}
-.card .del{border:0;background:none;padding:0;min-height:44px;font-size:14px;color:var(--mid);text-decoration:underline}
+.card small{display:block;font-size:15px;font-weight:400;color:var(--mid)}
+.easy small{width:min-content}
+.card .del{border:0;background:none;padding:0;min-height:44px;font-size:15px;text-align:left;color:var(--mid);text-decoration:underline}
 .card .del.sure{color:#b3261e;font-weight:600}
-#app{display:flex;gap:14px;align-items:center;margin:20px 0 0;padding:14px 16px;background:var(--tray);border-radius:14px;max-width:520px}#app img{width:56px;border-radius:13px;flex:none}
-#home footer{margin-top:36px;font-size:14px;color:var(--mid);max-width:75ch}
+#app{display:flex;gap:14px;align-items:center;margin:16px 0 0;padding:10px 4px 10px 12px;background:var(--tray);border-radius:14px;max-width:520px;font-size:16px;line-height:1.35}#app button{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;margin-left:auto}#app img{width:48px;border-radius:13px;flex:none}
+#home a{color:inherit}
+#cat header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:14px;background:#fff;margin:0 -16px 12px;padding:12px 16px}
+#cat h1{font-size:28px;margin:0;outline:0}#cf{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-weight:500}#cs{flex:1;max-width:320px;height:48px;padding:0 10px;border:2px solid var(--line);border-radius:12px;background:#fff;color:inherit;font:inherit;font-weight:400}
+#none{grid-column:1/-1;margin:8px 0;color:var(--mid)}
+#cerr p{margin:12px 0 16px}
+.bone i,.bone b,.bone u{display:block;background:var(--tray);border-radius:4px}.bone i{aspect-ratio:1;border-radius:0;margin-bottom:12px}.bone b{height:16px;width:60%;margin-bottom:8px}.bone u{height:12px;width:80%;margin-bottom:8px}
+@media(prefers-reduced-motion:no-preference){.bone{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}}
+#cinfo{margin:0;color:var(--mid);font-size:15px}
 /* jogo */
 #game{height:100%;display:flex;flex-direction:column;overflow:hidden}
 #game header{display:flex;align-items:center;gap:14px;padding:10px 12px}
-.round{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #aaa;background:#fff;color:var(--mid);display:grid;place-items:center;padding:0}
-.round svg{width:24px}
-#bar{flex:1;max-width:420px;height:10px;border:2px solid var(--line);margin:auto}
+.round{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--mid);display:grid;place-items:center;padding:0}
+.round svg{width:24px}.round{position:relative}
+@media(hover:hover){.round[data-tip]:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;top:54px;left:0;z-index:2;white-space:nowrap;background:var(--ink);color:#fff;font-size:14px;padding:4px 10px;border-radius:8px}#fit::after{left:auto!important;right:0}}
+#bar{flex:1;max-width:420px;height:12px;border:2px solid var(--line);margin:auto 0 auto auto}
+#pct{min-width:44px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 #bar i{display:block;height:100%;width:0;background:var(--line)}
 #stage{flex:1;position:relative;min-height:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-3px}
@@ -64,13 +74,13 @@ h2{font-size:24px;line-height:1.1;font-weight:600;margin:32px 0 12px}
 .page{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 4px;justify-items:center;align-content:start}
 .page button{position:relative;width:min(100%,62px);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:none;display:grid;place-items:center}
 .page button b{display:grid;place-items:center;width:84%;height:84%;border-radius:50%;background:var(--c);color:var(--t);font-size:23px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
-.page button[aria-pressed=true]{background:conic-gradient(#26262a var(--p),#c9c9c7 0)}
+.page button[aria-pressed=true]{background:conic-gradient(#26262a var(--p),var(--line) 0)}
 .page button[aria-pressed=true] b{border:3px solid var(--tray);width:90%;height:90%;font-size:27px;font-weight:600}
 .page .full b{opacity:.4}
 .page svg{width:26px}
-#dots{display:flex;justify-content:center;min-height:32px}
-#dots button{border:0;background:none;width:32px;height:32px;padding:0;display:grid;place-items:center}
-#dots i{width:14px;height:8px;border-radius:4px;background:#c4c4c4}#dots [aria-current=true] i{background:#444}
+#dots{display:flex;justify-content:center;min-height:44px}
+#dots button{border:0;background:none;width:44px;height:44px;padding:0;display:grid;place-items:center}
+#dots i{width:14px;height:8px;border-radius:4px;background:var(--line)}#dots [aria-current=true] i{background:var(--ink);width:22px}
 #end{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;padding:24px 16px 32px;background:var(--tray);border-top:2px solid var(--line);font-size:22px;font-weight:500}
 /* foto própria */
 dialog{border:0;border-radius:18px;padding:20px;width:min(420px,calc(100vw - 32px));max-height:calc(100% - 24px);color:inherit;background:#fff}
@@ -85,26 +95,37 @@ fieldset button[aria-pressed=true]{border-color:var(--ink);background:var(--ink)
 #err{color:#b3261e;margin:8px 0 0}#err:empty{display:none}
 @media(min-width:760px){.page{grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.easy{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px) and (orientation:landscape){
+ #game{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) min(340px,46vw)}#game>*{grid-column:2}
+ #stage{grid-column:1!important;grid-row:1/-1}#game header{padding:6px 10px}#end{grid-row:2/-1;align-content:center}
+ #tools{padding:0 4px}#tools button{min-height:46px}.page{grid-template-columns:repeat(5,minmax(0,1fr));padding:3px 4px;gap:2px}.page button{width:min(100%,52px)}
+}
 </style>
 </head>
 <body>
 <main id="home">
  <h1>Pintar por números</h1>
- <p>Escolha uma foto, pegue uma cor e pinte os quadradinhos que têm o número dela.</p>
+ <p>Escolha uma foto, pegue uma cor e pinte os quadradinhos que têm o número dela. <a href="creditos.html">Créditos das fotos</a></p>
  <button class="pill" id="up"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 5 5"/></svg>Usar uma foto minha</button>
  <input type="file" id="file" accept="image/*" hidden aria-label="Escolher foto">
  <p id="err" role="alert"></p>
- <div id="app" hidden><img src="icones/icone-180.png" alt=""><span><b>Instale no seu iPhone.</b> No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</span></div>
+ <div id="app" hidden><img src="icones/icone-180.png" alt=""><span><b>Instale no seu iPhone.</b> No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</span><button id="nohint" aria-label="Fechar aviso de instalação"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <section id="mine" hidden><h2>Minhas fotos</h2><div class="grid" id="g0"></div></section>
- <h2>Fotos</h2><div class="grid" id="g1"></div>
+ <section id="cont" hidden><h2>Continuar pintando</h2><div class="grid" id="g3"></div></section>
+ <h2>Categorias</h2><div class="grid" id="g1"></div>
  <h2>Desenhos rápidos</h2><div class="grid easy" id="g2"></div>
- <footer>Fotos adaptadas em quadradinhos. Flor: <a href="https://www.flickr.com/photos/vultilion/6056698931/">vultilion</a>, e Palácio na China: <a href="https://www.flickr.com/photos/danielbuechele/6061409035/">danielbuechele</a>, no Flickr, licença <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. As outras vêm das coleções de imagens de exemplo do scikit-image e do SciPy.</footer>
+</main>
+<main id="cat" hidden>
+ <header><button class="round" id="cback" aria-label="Voltar às categorias" data-tip="Voltar"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="cname" tabindex="-1"></h1><p id="cinfo" role="status"></p></div></header>
+ <label id="cf" hidden>Mostrar <select id="cs"></select></label>
+ <div id="cerr" hidden><p role="alert">Não consegui carregar estas fotos. Confira a internet e tente de novo.</p><button class="pill" id="cretry">Tentar de novo</button></div>
+ <div class="grid" id="g4"></div>
 </main>
 <div id="game" hidden>
  <header>
-  <button class="round" id="back" aria-label="Voltar aos desenhos"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div id="bar" role="progressbar" aria-label="Quanto já foi pintado" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-  <button class="round" id="fit" aria-label="Ver a foto inteira"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button class="round" id="back" aria-label="Voltar aos desenhos" data-tip="Voltar"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="bar" role="progressbar" aria-label="Quanto já foi pintado" aria-valuemin="0" aria-valuemax="100"><i></i></div><span id="pct" aria-hidden="true"></span>
+  <button class="round" id="fit" style="margin-left:auto" aria-label="Ver a foto inteira" data-tip="Ver a foto inteira"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
  </header>
  <div id="stage"><canvas id="cv" tabindex="0" role="application" aria-label="Quadro para pintar. Use as setas para andar, Enter para pintar, mais e menos para o zoom."></canvas><div id="msg" role="status"></div></div>
  <div id="tools">
@@ -126,9 +147,10 @@ fieldset button[aria-pressed=true]{border-color:var(--ink);background:var(--ink)
  <div class="row"><button class="pill soft" id="no">Cancelar</button><button class="pill" id="yes">Começar a pintar</button></div>
 </dialog>
 <script src="desenhos.js"></script>
+<script src="fotos/indice.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),KEY='pintar-por-numeros'; // mesma chave da versão anterior: o progresso antigo continua valendo
+const $=i=>document.getElementById(i),OLD='pintar-por-numeros',KEY='pintar-por-numeros-2'; // OLD: progresso das versões anteriores; só é lido, nunca alterado, e serve de cópia
 const cv=$('cv'),g=cv.getContext('2d'),off=document.createElement('canvas'),og=off.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let S={feito:{},fotos:[]},P=null,W,H,nums,done,tot,rest,sel=1,past=[],bucket=false;
@@ -136,33 +158,88 @@ let v={s:1,x:0,y:0},vw=0,vh=0,cur=0,showCur=false,ring=null,bad=null,raf=0,anim=
 
 const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
 const lum=h=>{const[r,b,c]=rgb(h);return r*.3+b*.59+c*.11};
+const wl=h=>{const[r,b,c]=rgb(h).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return r*.2126+b*.7152+c*.0722};
+const dark=h=>wl(h)>.179; // fundo claro o bastante para número preto: dá sempre 4,5:1 ou mais
 const dec=p=>Uint8Array.from(p.mapa.join(''),c=>c.charCodeAt(0)-48);
-const got=p=>{const n=p.w*p.mapa.length,s=S.feito[p.id];return Uint8Array.from({length:n},(_,i)=>typeof s==='string'&&s.length===n&&s[i]==='1'?1:0)};
+// Progresso guardado: "f" = tudo pintado; "b"+letras = 6 quadradinhos por letra; "0101…" = formato antigo, ainda aceito.
+const pack=d=>{if(!d.includes(0))return'f';let t='b';for(let i=0;i<d.length;i+=6){let k=0;for(let j=0;j<6;j++)k|=(d[i+j]||0)<<j;t+=String.fromCharCode(48+k)}return t};
+const got=p=>{
+ const n=p.w*p.mapa.length,s=S.feito[p.id],d=new Uint8Array(n);if(typeof s!=='string')return d;
+ if(s==='f')d.fill(1);
+ else if(s[0]==='b'&&s.length===Math.ceil(n/6)+1)for(let i=0;i<n;i++)d[i]=s.charCodeAt(1+(i/6|0))-48>>i%6&1;
+ else if(s.length===n)for(let i=0;i<n;i++)d[i]=+(s[i]==='1');
+ return d};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
-const save=()=>{S.feito[P.id]=done.join('');return store()};
-const all=()=>[...S.fotos,...DESENHOS];
-const pale=c=>{const l=208+lum(c)*.184|0;return[l,l,l]};
+const save=()=>{delete S.feito[P.id];if(done.includes(1))S.feito[P.id]=pack(done);return store()}; // regravar por último = pintada mais recentemente
+const INI=DESENHOS.filter(p=>p.w>=50),FAST=DESENHOS.filter(p=>p.w<50); // as seis primeiras fotos viram uma categoria
+const rows=p=>({...p,mapa:p.mapa.match(RegExp(`.{${p.w}}`,'g'))});
+const CATS=[...(window.CATEGORIAS||[]).map(c=>({...c,capa:rows(c.capa)})),{id:'foto',nome:'Primeiras fotos',n:INI.length,capa:INI[3]}];
+const lots={foto:Promise.resolve(INI)}; // categorias já carregadas
+const load=id=>lots[id]||=fetch(`fotos/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
+ .then(l=>l.map(rows)).catch(e=>{delete lots[id];throw e});
+const own=id=>S.fotos.find(p=>p.id===id)||DESENHOS.find(p=>p.id===id);
+const find=async id=>{const p=own(id),c=id.split('-')[0];return p||(CATS.some(k=>k.id===c)?(await load(c)).find(q=>q.id===id):undefined)};
+const pale=c=>{const l=205+lum(c)*.196|0;return[l,l,l]};
 
 // ---------- Galeria ----------
 function thumb(c,p){
  const n=dec(p),d=got(p),w=p.w,h=p.mapa.length,x=c.getContext('2d');c.width=w;c.height=h;
  const im=x.createImageData(w,h),col=p.cores.map(rgb),gr=p.cores.map(k=>{const l=90+lum(k)*.62|0;return[l,l,l]});
- n.forEach((k,i)=>{im.data.set(d[i]?col[k-1]:gr[k-1],i*4);im.data[i*4+3]=255});x.putImageData(im,0,0);
+ n.forEach((k,i)=>{im.data.set(d[i]||c.cor?col[k-1]:gr[k-1],i*4);im.data[i*4+3]=255});x.putImageData(im,0,0);
 }
+const lazy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){lazy.unobserve(e.target);thumb(e.target,e.target.foto)}},{rootMargin:'400px'}); // só desenha o que está perto da tela
+let C=null,seen='',at={home:0,cat:0}; // categoria aberta e rolagem de cada tela
+const refocus=(box,id)=>{const c=[...box.querySelectorAll('.card')].find(k=>k.dataset.id===id);c?.querySelector('.open').focus({preventScroll:true});return!!c};
+const show=id=>{for(const i of['home','cat','game'])$(i).hidden=i!==id};
+function put(el,list,back){el.replaceChildren(...list.map(p=>{
+ const d=got(p),t=d.reduce((a,b)=>a+b,0),q=Math.floor(t/d.length*100),mine=S.fotos.includes(p);
+ const card=document.createElement('div');card.className='card';
+ card.innerHTML=`<button class="open"><canvas></canvas><span></span><small>${t===d.length?'Pronto':t?q+'% pintado':d.length.toLocaleString('pt-BR')+' quadradinhos'}</small></button>${mine||t?`<button class="del">${mine?'Apagar':'Recomeçar'}</button>`:''}`;
+ card.querySelector('span').textContent=p.nome;const c=card.querySelector('canvas');c.foto=p;lazy.observe(c);
+ card.dataset.id=p.id;card.querySelector('.open').onclick=()=>{at[C?'cat':'home']=scrollY;seen=p.id;play(p)};
+ const b=card.querySelector('.del');
+ const word=(t,on)=>{b.textContent=t;b.setAttribute('aria-label',t+' '+p.nome);b.classList.toggle('sure',on)};if(b)word(b.textContent,false);
+ if(b)b.onclick=()=>{if(!b.classList.contains('sure')){word(mine?`Apagar ${p.nome}?`:'Apagar o que pintei?',true);setTimeout(()=>word(mine?'Apagar':'Recomeçar',false),5000);return}
+  delete S.feito[p.id];if(mine)S.fotos=S.fotos.filter(f=>f!==p);store();at[C?'cat':'home']=scrollY;back()};
+ return card}))}
 function home(){
- P=null;$('game').hidden=true;$('home').hidden=false;
- const put=(el,list)=>{el.replaceChildren(...list.map(p=>{
-  const d=got(p),t=d.reduce((a,b)=>a+b,0),q=Math.floor(t/d.length*100),mine=S.fotos.includes(p);
-  const card=document.createElement('div');card.className='card';
-  card.innerHTML=`<button class="open"><canvas></canvas><span></span><small>${t===d.length?'Pronto':t?q+'% pintado':d.length.toLocaleString('pt-BR')+' quadradinhos'}</small></button>${mine||t?`<button class="del">${mine?'Apagar':'Recomeçar'}</button>`:''}`;
-  card.querySelector('span').textContent=p.nome;thumb(card.querySelector('canvas'),p);
-  card.querySelector('.open').onclick=()=>play(p);
-  const b=card.querySelector('.del');
-  if(b)b.onclick=()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=mine?'Apagar mesmo?':'Perder o que pintou?';return}
-   delete S.feito[p.id];if(mine)S.fotos=S.fotos.filter(f=>f!==p);store();home()};
-  return card}))};
- $('mine').hidden=!S.fotos.length;put($('g0'),S.fotos);
- put($('g1'),DESENHOS.filter(p=>p.w>=50));put($('g2'),DESENHOS.filter(p=>p.w<50));
+ P=C=null;show('home');
+ $('mine').hidden=!S.fotos.length;put($('g0'),S.fotos,home);put($('g2'),FAST,home);
+ const keys=Object.keys(S.feito);
+ $('g1').replaceChildren(...CATS.map(c=>{
+  const card=document.createElement('div'),ok=keys.filter(k=>k.startsWith(c.id+'-')&&S.feito[k]==='f').length;card.className='card';
+  card.innerHTML=`<button class="open"><canvas></canvas><span></span><small>${c.n} fotos${ok?`, ${ok} ${ok>1?'prontas':'pronta'}`:''}</small></button>`;
+  card.querySelector('span').textContent=c.nome;const k=card.querySelector('canvas');k.foto=c.capa;k.cor=true;lazy.observe(k);
+  card.dataset.id=c.id;const o=card.querySelector('.open');o.onpointerdown=()=>{load(c.id).catch(()=>{})}; // já começa a baixar enquanto o dedo encosta
+  o.onclick=()=>{at.home=scrollY;at.cat=0;seen=want='';cat(c)};return card}));
+ const open=keys.filter(k=>S.feito[k]!=='f'&&!S.fotos.some(f=>f.id===k)&&!FAST.some(f=>f.id===k)).reverse().slice(0,4);
+ $('cont').hidden=!open.length;
+ if(open.length)Promise.all(open.map(k=>find(k).catch(()=>{}))).then(l=>{if(P||C)return;l=l.filter(Boolean);$('cont').hidden=!l.length;put($('g3'),l,home);scrollTo(0,at.home)});
+ scrollTo(0,at.home);if(seen)refocus($('home'),seen);
+}
+const base=p=>p.nome.replace(/ \d+$/,'');
+let want=''; // filtro da categoria: '' = todas, '#comecadas', '#prontas' ou um assunto, como "Gato"
+function options(c,l){
+ const n={};l.forEach(p=>n[base(p)]=(n[base(p)]||0)+1);
+ const o=(v,t)=>{const e=new Option(t,v);return e};
+ $('cs').replaceChildren(o('','Todas as fotos'),o('#comecadas','Começadas'),o('#prontas','Prontas'),...Object.keys(n).sort((a,b)=>a.localeCompare(b,'pt')).map(k=>o(k,`${k} (${n[k]})`)));
+ $('cs').value=want;$('cf').hidden=c.id==='foto';
+ $('cs').onchange=()=>{want=$('cs').value;at.cat=0;list(c,l);scrollTo(0,0)};
+}
+function list(c,l){
+ const f=l.filter(p=>!want||(want==='#prontas'?S.feito[p.id]==='f':want==='#comecadas'?S.feito[p.id]&&S.feito[p.id]!=='f':base(p)===want));
+ put($('g4'),f,()=>cat(c));
+ if(!f.length)$('g4').innerHTML=`<p id="none">${want==='#prontas'?'Nenhuma foto pronta aqui ainda.':'Nenhuma foto começada aqui ainda.'} Escolha “Todas as fotos” para ver a lista inteira.</p>`;
+}
+function cat(c){
+ P=null;C=c;show('cat');$('cname').textContent=c.nome;$('cinfo').textContent=c.n+' fotos';$('cerr').hidden=$('cf').hidden=true;$('g4').replaceChildren();
+ if(!seen){scrollTo(0,0);$('cname').focus({preventScroll:true})}
+ const here=()=>C===c&&!P,wait=setTimeout(()=>{if(!here())return; // só aparece se passar de 0,1 s
+  $('g4').setAttribute('aria-busy','true');$('cinfo').textContent='Carregando '+c.n+' fotos…';
+  $('g4').innerHTML='<div class="card bone" aria-hidden="true"><i></i><b></b><u></u></div>'.repeat(Math.min(c.n,8))},100);
+ const end=()=>{clearTimeout(wait);if(here())$('g4').removeAttribute('aria-busy');return here()};
+ load(c.id).then(l=>{if(!end())return;$('cinfo').textContent=c.n+' fotos';options(c,l);list(c,l);scrollTo(0,at.cat);if(seen)refocus($('g4'),seen)},
+  ()=>{if(end()){$('g4').replaceChildren();$('cinfo').textContent='';$('cerr').hidden=false}});
 }
 
 // ---------- Jogo ----------
@@ -170,14 +247,15 @@ function play(p){
  P=p;S.cur=p.id;W=p.w;H=p.mapa.length;nums=dec(p);done=got(p);past=[];ring=bad=null;bucket=false;cur=0;showCur=false;
  tot=p.cores.map(()=>0);rest=p.cores.map(()=>0);nums.forEach((n,i)=>{tot[n-1]++;if(!done[i])rest[n-1]++});
  sel=rest.findIndex(r=>r)+1||1;
- $('home').hidden=true;$('game').hidden=false;$('fill').setAttribute('aria-pressed','false');
- paper();palette();side();say(rest.some(r=>r)?'Toque na foto para chegar perto':'');size();fit();
+ show('game');$('fill').setAttribute('aria-pressed','false');
+ paper();palette();side();say(rest.some(r=>r)?'Toque na foto para chegar perto':'');size();fit();cv.setAttribute('aria-label',`${p.nome}. Quadro para pintar. Use as setas para andar, Enter para pintar, mais e menos para o zoom.`);cv.focus({preventScroll:true});
 }
 function paper(){ // 1 pixel por quadradinho; o zoom só estica esta imagem
  off.width=W;off.height=H;const im=og.createImageData(W,H),c=P.cores.map(rgb),u=P.cores.map(pale);
- nums.forEach((n,i)=>{im.data.set(done[i]?c[n-1]:n===sel?[150,150,160]:u[n-1],i*4);im.data[i*4+3]=255});
+ nums.forEach((n,i)=>{im.data.set(done[i]?c[n-1]:n===sel?[134,134,148]:u[n-1],i*4);im.data[i*4+3]=255});
  og.putImageData(im,0,0);
 }
+const NEAR=17,GO=30; // tamanho do quadradinho a partir do qual dá para ler e pintar; e o do zoom automático
 const fitS=()=>Math.min(vw/W,vh/H),maxS=()=>Math.max(56,fitS());
 function clamp(){
  v.s=Math.min(maxS(),Math.max(fitS(),v.s));
@@ -195,11 +273,11 @@ function draw(){
  raf=0;if(!P)return;const k=cv.width/vw,s=v.s;
  g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,vw,vh);g.imageSmoothingEnabled=false;g.drawImage(off,v.x,v.y,W*s,H*s);
  const x0=Math.max(0,Math.floor(-v.x/s)),x1=Math.min(W-1,Math.floor((vw-v.x)/s)),y0=Math.max(0,Math.floor(-v.y/s)),y1=Math.min(H-1,Math.floor((vh-v.y)/s));
- if(s>=12){
+ if(s>=NEAR){
   g.textAlign='center';g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='rgba(70,70,80,.28)';g.beginPath();
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!done[y*W+x])g.rect(v.x+x*s,v.y+y*s,s,s);
-  g.stroke();const f=Math.min(s*.56,24)+'px Jost,"Century Gothic",sans-serif';
-  for(const on of[false,true]){g.font=(on?'600 ':'400 ')+f;g.fillStyle=on?'#000':'#4a4a52';
+  g.stroke();const f=Math.min(s*.6,26)+'px Jost,"Century Gothic",sans-serif';
+  for(const on of[false,true]){g.font=(on?'600 ':'400 ')+f;g.fillStyle=on?'#000':'#3a3a42';
    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(!done[i]&&(nums[i]===sel)===on)g.fillText(nums[i],v.x+(x+.5)*s,v.y+(y+.54)*s)}}
  }
  const box=(i,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.strokeRect(v.x+i%W*s,v.y+(i/W|0)*s,s,s)};
@@ -210,7 +288,7 @@ function draw(){
 function glide(s,x,y){ // leva a vista até lá com suavidade
  cancelAnimationFrame(anim);const a={...v};v={s,x,y};clamp();const b={...v};
  if(calm.matches){redraw();return}
- v=a;const t0=performance.now(),step=t=>{const q=Math.max(0,Math.min(1,(t-t0)/280)),e=1-(1-q)**3;
+ v=a;const t0=performance.now(),step=t=>{const q=Math.max(0,Math.min(1,(t-t0)/300)),e=1-(1-q)**3;
   v={s:a.s+(b.s-a.s)*e,x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e};redraw();if(q<1)anim=requestAnimationFrame(step)};
  anim=requestAnimationFrame(step);
 }
@@ -222,7 +300,7 @@ function say(t){clearTimeout(msgT);$('msg').textContent=t;if(t)msgT=setTimeout((
 
 function palette(){
  const n=P.cores.length,pg=Math.ceil(n/10);
- $('pal').innerHTML=Array.from({length:pg},(_,k)=>`<div class="page">${P.cores.slice(k*10,k*10+10).map((c,j)=>`<button data-n="${k*10+j+1}" style="--c:${c};--t:${lum(c)>125?'#000':'#fff'}"><b></b></button>`).join('')}</div>`).join('');
+ $('pal').innerHTML=Array.from({length:pg},(_,k)=>`<div class="page">${P.cores.slice(k*10,k*10+10).map((c,j)=>`<button data-n="${k*10+j+1}" style="--c:${c};--t:${dark(c)?'#000':'#fff'}"><b></b></button>`).join('')}</div>`).join('');
  $('dots').innerHTML=pg>1?Array.from({length:pg},(_,k)=>`<button data-k="${k}" aria-label="Página ${k+1} de cores"><i></i></button>`).join(''):'';
  $('pal').scrollLeft=0;dots();
 }
@@ -233,7 +311,7 @@ function side(){
   if(b.dataset.s!==t){b.dataset.s=t;b.firstChild.innerHTML=t}
   b.className=r?'':'full';b.setAttribute('aria-pressed',n===sel);b.style.setProperty('--p',(1-r/tot[n-1])*100+'%');b.setAttribute('aria-label',`Cor ${n}, ${r?'faltam '+r:'pronta'}`)}
  const left=rest.reduce((a,b)=>a+b,0),q=(1-left/nums.length)*100;
- $('bar').firstChild.style.width=q+'%';$('bar').setAttribute('aria-valuenow',Math.floor(q));
+ $('bar').firstChild.style.width=q+'%';$('pct').textContent=Math.floor(q)+'%';$('bar').setAttribute('aria-valuenow',Math.floor(q));
  $('undo').disabled=!past.length;
  const win=!left;
  $('end').hidden=!win;for(const i of['tools','tray','dots'])$(i).hidden=win;
@@ -273,7 +351,7 @@ function undo(){
 // ---------- Dedos e mouse ----------
 const fingers=new Map();let mode='',start0=null,lastP=null,pinch=null;
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-const near=()=>v.s>=Math.min(12,maxS());
+const near=()=>v.s>=Math.min(NEAR,maxS());
 const won=()=>!rest.some(r=>r);
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button===2)return;
@@ -305,7 +383,7 @@ const lift=e=>{
  if(mode==='pinch'){if(!fingers.size)mode='';return}
  if(mode==='paint')endStroke();
  else if(mode==='tap'&&e.type==='pointerup'&&start0&&!won()){const i=hit(start0.x,start0.y);
-  if(!near()){say('');zoomAt(Math.min(26,maxS()),start0.x,start0.y,true)}
+  if(!near()){say('');zoomAt(Math.min(GO,maxS()),start0.x,start0.y,true)}
   else if(i>=0&&!done[i])touch(i)}
  mode='';
 };
@@ -314,7 +392,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();if(stroke)return;const p=pos(e);zoomAt(v.s*Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?20:1)))*(e.ctrlKey?.012:.004)),p.x,p.y)},{passive:false});
 cv.addEventListener('keydown',e=>{
  const m={ArrowLeft:cur%W?-1:0,ArrowRight:(cur+1)%W?1:0,ArrowUp:cur>=W?-W:0,ArrowDown:cur<W*(H-1)?W:0}[e.key];
- if(m!==undefined){e.preventDefault();cur+=m;showCur=true;look(cur,Math.max(v.s,Math.min(26,maxS())))}
+ if(m!==undefined){e.preventDefault();cur+=m;showCur=true;look(cur,Math.max(v.s,Math.min(GO,maxS())))}
  else if((e.key==='Enter'||e.key===' ')&&!stroke&&!won()){e.preventDefault();showCur=true;stroke=[];touch(cur);endStroke()}
 });
 addEventListener('keydown',e=>{
@@ -331,11 +409,12 @@ $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)$
 $('undo').onclick=undo;$('fit').onclick=()=>glide(fitS(),0,0);
 $('more').onclick=()=>zoomAt(v.s*1.7,vw/2,vh/2,true);$('less').onclick=()=>zoomAt(v.s/1.7,vw/2,vh/2,true);
 $('fill').onclick=()=>{bucket=!bucket;$('fill').setAttribute('aria-pressed',bucket);say(bucket?'Balde: toque e pinte todos os vizinhos iguais':'')};
-$('hint').onclick=()=>{ // o quadradinho que falta mais perto do centro da tela
+$('hint').onclick=()=>{say(''); // o quadradinho que falta mais perto do centro da tela
  const x=(vw/2-v.x)/v.s,y=(vh/2-v.y)/v.s;let b=-1,m=1/0;
  nums.forEach((n,i)=>{if(n===sel&&!done[i]){const d=(i%W+.5-x)**2+((i/W|0)+.5-y)**2;if(d<m){m=d;b=i}}});
- if(b<0)return;ring=b;look(b,Math.max(v.s,Math.min(28,maxS())));setTimeout(()=>{if(ring===b){ring=null;redraw()}},2500)};
-$('back').onclick=$('again').onclick=()=>{endStroke();home();scrollTo(0,0)};
+ if(b<0)return;ring=b;look(b,Math.max(v.s,Math.min(GO,maxS())));setTimeout(()=>{if(ring===b){ring=null;redraw()}},2500)};
+$('back').onclick=$('again').onclick=()=>{endStroke();C?cat(C):home()};
+$('cback').onclick=()=>{seen=C.id;home()};$('cretry').onclick=()=>cat(C);
 const ro=new ResizeObserver(size);ro.observe($('stage'));
 document.fonts?.ready.then(redraw);
 
@@ -380,7 +459,7 @@ $('file').onchange=async()=>{
 $('no').onclick=()=>$('dlg').close();
 $('yes').onclick=()=>{
  const n=S.fotos.reduce((m,f)=>Math.max(m,+f.nome.replace(/\D/g,'')||0),0)+1;
- const p={id:'minha-'+Date.now(),nome:'Minha foto '+n,...made};S.fotos.unshift(p);const ok=store();$('dlg').close();play(p);
+ const p={id:'minha-'+Date.now(),nome:'Minha foto '+n,...made};S.fotos.unshift(p);const ok=store();$('dlg').close();C=null;at.home=0;play(p);
  if(!ok)say('Este navegador não deixou salvar a foto. Ela some ao fechar.');
 };
 
@@ -389,16 +468,21 @@ if(!window.claude&&self===top&&isSecureContext){
  navigator.serviceWorker?.register('sw.js').catch(()=>{});
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
  const app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
- $('app').hidden=!ios||app;
- if(app)navigator.storage?.persist?.().catch(()=>{});
+ const HK='pintar-sem-aviso';let no=null;try{no=localStorage.getItem(HK)}catch{}
+ $('app').hidden=!ios||app||!!no;
+ $('nohint').onclick=()=>{$('app').hidden=true;try{localStorage.setItem(HK,'1')}catch{}};
+ if(app){navigator.storage?.persist?.().catch(()=>{});
+  // app instalado: guarda todas as categorias aos poucos, para pintar sem internet
+  setTimeout(async()=>{try{await navigator.serviceWorker.ready;for(const c of CATS)if(c.id!=='foto')await(await fetch(`fotos/${c.id}.json`)).text()}catch{}},4000)}
 }
 
 // ---------- Começo ----------
 const start=d=>{
- let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ let s=null;for(const k of[KEY,OLD])if(!s?.feito)try{s=JSON.parse(localStorage.getItem(k))}catch{}
  if(!s?.feito)s=d?.feito?d:null;
  if(s&&typeof s.feito==='object')S={feito:s.feito,fotos:Array.isArray(s.fotos)?s.fotos:[]};
- const p=d?.aberto&&all().find(q=>q.id===d.aberto);p?play(p):home()};
+ for(const k in S.feito){const t=S.feito[k];if(/^[01]{9,}$/.test(t))S.feito[k]=pack(Uint8Array.from(t))} // encurta o formato antigo
+ home();if(d?.aberto)find(d.aberto).then(p=>p&&play(p),()=>{})};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{const f={feito:S.feito,fotos:S.fotos,aberto:P?.id||null};return JSON.stringify(f).length<60000?f:{aberto:f.aberto}});
 hot?.ready?hot.ready(start):start(hot?.data);
