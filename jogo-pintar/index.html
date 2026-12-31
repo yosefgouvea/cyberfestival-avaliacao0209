@@ -249,16 +249,18 @@ h1,h2,#hero strong,.tile b,#lv,#rank,#end>span,#pct,.pop{font-family:Pixel,Jost,
 <dialog id="dlg" aria-labelledby="dt">
  <h2 id="dt">Sua foto em quadradinhos</h2>
  <canvas id="pre"></canvas>
- <fieldset id="fs"><legend>Tamanho</legend><button data-v="80">Pequeno<br>6.400</button><button data-v="120">Médio<br>14.400</button><button data-v="180">Nítido<br>32.400</button></fieldset>
- <fieldset id="fc"><legend>Quantidade de cores</legend><button data-v="12">12</button><button data-v="22">22</button><button data-v="36">36</button></fieldset>
+ <fieldset id="fs"><legend>Quadradinhos</legend><button data-v="36">Poucos<br>1.296</button><button data-v="45">Médio<br>2.025</button><button data-v="60">Muitos<br>3.600</button></fieldset>
+ <fieldset id="fc"><legend>Quantidade de cores</legend><button data-v="10">10</button><button data-v="14">14</button><button data-v="20">20</button></fieldset>
  <div class="row"><button class="pill soft" id="no">Cancelar</button><button class="pill" id="yes">Começar a pintar</button></div>
 </dialog>
 <script src="desenhos.js"></script>
 <script src="fotos/hd/indice.js"></script>
+<script src="fotos/q45/indice.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),OLD='pintar-por-numeros',KEY='pintar-por-numeros-2'; // OLD: progresso das versões anteriores; só é lido, nunca alterado, e serve de cópia
-const cv=$('cv'),g=cv.getContext('2d'),off=document.createElement('canvas'),og=off.getContext('2d');
+const cv=$('cv'),g=cv.getContext('2d'),off=document.createElement('canvas'),og=off.getContext('2d'); // off: a foto como está agora; full: ela toda pintada; veil: o que falta pintar
+const full=document.createElement('canvas'),veil=document.createElement('canvas');let F=1;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let S={feito:{},fotos:[],pts:0},P=null,W,H,nums,done,tot,rest,sel=1,past=[],bucket=false;
 let v={s:1,x:0,y:0},vw=0,vh=0,cur=0,showCur=false,ring=null,bad=null,raf=0,anim=0,msgT=0;
@@ -275,19 +277,22 @@ const got=p=>{
  if(s==='f')d.fill(1);
  else if(s[0]==='b'&&s.length===Math.ceil(n/6)+1)for(let i=0;i<n;i++)d[i]=s.charCodeAt(1+(i/6|0))-48>>i%6&1;
  else if(s.length===n)for(let i=0;i<n;i++)d[i]=+(s[i]==='1');
- else{ // pintada quando a foto tinha menos quadradinhos: cada novo herda o antigo que ficava no mesmo lugar
-  const b=s[0]==='b',w=[64,72,80,90,100,110,120].find(w=>b?Math.ceil(w*w/6)+1===s.length:w*w===s.length);
-  if(w)for(let i=0;i<n;i++){const j=Math.floor(((i/p.w|0)+.5)*w/p.w)*w+Math.floor((i%p.w+.5)*w/p.w);d[i]=b?s.charCodeAt(1+(j/6|0))-48>>j%6&1:+(s[j]==='1')}
+ else{ // pintada quando a foto tinha outra quantidade: tudo o que já estava pintado continua pintado
+  const b=s[0]==='b',w=[64,72,80,90,100,110,120,180].find(w=>b?Math.ceil(w*w/6)+1===s.length:w*w===s.length);
+  if(w)for(let j=0;j<w*w;j++)if(b?s.charCodeAt(1+(j/6|0))-48>>j%6&1:s[j]==='1')d[Math.floor(((j/w|0)+.5)*p.w/w)*p.w+Math.floor((j%w+.5)*p.w/w)]=1;
  }
  return d};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 const save=()=>{delete S.feito[P.id];if(done.includes(1))S.feito[P.id]=pack(done);return store()}; // regravar por último = pintada mais recentemente
 const rows=p=>({...p,mapa:p.mapa.match(RegExp(`.{${p.w}}`,'g'))});
-const INI=(window.PRIMEIRAS||[]).map(rows),FAST=DESENHOS.filter(p=>p.w<50); // as seis primeiras fotos viram uma categoria
+// Cada foto tem dois mapas: poucos quadradinhos grandes para pintar (w, cores, mapa) e o detalhe nítido que aparece ao pintar (fino).
+const join=(p,q)=>q?rows({...p,w:Math.sqrt(q[1].length),cores:q[0],mapa:q[1],fino:{w:p.w,cores:p.cores,mapa:p.mapa}}):rows(p);
+const fine=p=>{const f=p.fino||{w:p.w,cores:p.cores,mapa:p.mapa.join('')},h=f.mapa.length/f.w,col=f.cores.map(rgb),d=new Uint8ClampedArray(f.mapa.length*4);for(let i=0;i<f.mapa.length;i++){d.set(col[f.mapa.charCodeAt(i)-49],i*4);d[i*4+3]=255}return{w:f.w,h,d,k:f.w/p.w}};
+const INI=(window.PRIMEIRAS||[]).map(p=>join(p,window.PINTAR?.[p.id])),FAST=DESENHOS.filter(p=>p.w<50); // as seis primeiras fotos viram uma categoria
 const CATS=[...(window.CATEGORIAS||[]).map(c=>({...c,capa:rows(c.capa)})),{id:'foto',nome:'Primeiras fotos',n:INI.length,capa:INI[3]}];
 const lots={foto:Promise.resolve(INI)}; // categorias já carregadas
-const load=id=>lots[id]||=fetch(`fotos/hd/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
- .then(l=>l.map(rows)).catch(e=>{delete lots[id];throw e});
+const load=id=>lots[id]||=Promise.all(['hd','q45'].map(d=>fetch(`fotos/${d}/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})))
+ .then(([l,q])=>l.map(p=>join(p,q[p.id]))).catch(e=>{delete lots[id];throw e});
 const own=id=>S.fotos.find(p=>p.id===id)||INI.find(p=>p.id===id)||FAST.find(p=>p.id===id);
 const find=async id=>{const p=own(id),c=id.split('-')[0];return p||(CATS.some(k=>k.id===c)?(await load(c)).find(q=>q.id===id):undefined)};
 const pale=c=>{const l=205+lum(c)*.196|0;return[l,l,l]};
@@ -323,9 +328,9 @@ function pop(x,y,t){const e=document.createElement('b');e.className='pop';e.text
 
 // ---------- Galeria ----------
 function thumb(c,p){
- const n=dec(p),d=got(p),w=p.w,h=p.mapa.length,x=c.getContext('2d');c.width=w;c.height=h;
- const im=x.createImageData(w,h),col=p.cores.map(rgb),gr=p.cores.map(k=>{const l=90+lum(k)*.62|0;return[l,l,l]});
- n.forEach((k,i)=>{im.data.set(d[i]||c.cor?col[k-1]:gr[k-1],i*4);im.data[i*4+3]=255});x.putImageData(im,0,0);
+ const f=fine(p),d=c.cor?null:got(p),x=c.getContext('2d');c.width=f.w;c.height=f.h;
+ if(d&&d.includes(0))for(let i=0;i<f.w*f.h;i++)if(!d[Math.floor((i/f.w|0)/f.k)*p.w+Math.floor(i%f.w/f.k)]){const o=i*4,l=90+(f.d[o]*.3+f.d[o+1]*.59+f.d[o+2]*.11)*.62|0;f.d[o]=f.d[o+1]=f.d[o+2]=l}
+ x.putImageData(new ImageData(f.d,f.w,f.h),0,0);
 }
 const lazy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){lazy.unobserve(e.target);thumb(e.target,e.target.foto)}},{rootMargin:'400px'}); // só desenha o que está perto da tela
 let C=null,seen='',at={home:0,cat:0}; // categoria aberta e rolagem de cada tela
@@ -344,7 +349,7 @@ function put(el,list,back){el.replaceChildren(...list.map(p=>{
  return card}))}
 const TODAY=(d=>CATS[(Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)+5)%(CATS.length-1)]?.capa)(new Date())||INI[3]; // muda a cada dia
 function hero(){ // a foto de hoje, com um canto ainda por pintar
- const p=TODAY,c=$('hero').querySelector('canvas'),x=c.getContext('2d'),k=Math.min(devicePixelRatio||1,3),W=c.clientWidth*k,H=c.clientHeight*k;if(!W)return;
+ const T=TODAY,p=T.fino?rows({...T,...T.fino}):T,c=$('hero').querySelector('canvas'),x=c.getContext('2d'),k=Math.min(devicePixelRatio||1,3),W=c.clientWidth*k,H=c.clientHeight*k;if(!W)return;
  c.width=W;c.height=H;const n=dec(p),w=p.w,z=W/w,cols=Math.ceil(W/z),rws=Math.ceil(H/z),ox=(w-cols)>>1,oy=Math.max(0,(w-rws)>>1);
  const at2=(q,r)=>n[Math.min(w-1,Math.max(0,r+oy))*w+Math.min(w-1,Math.max(0,q+ox))],G=Math.max(2,Math.round(22*k/z)); // blocos maiores no canto por pintar, para o número aparecer
  for(let r=0;r<rws;r++)for(let q=0;q<cols;q++){x.fillStyle=p.cores[at2(q,r)-1];x.fillRect(Math.floor(q*z),Math.floor(r*z),Math.ceil(z)+1,Math.ceil(z)+1)}
@@ -408,12 +413,13 @@ function play(p){
  sel=rest.findIndex(r=>r)+1||1;
  show('game');$('won').replaceChildren();$('fill').setAttribute('aria-pressed','false');
  $('sheet').hidden=false;{const m=p.cores.length;$('bar').style.setProperty('--mix',`linear-gradient(90deg,${p.cores.map((c,i)=>`${c} ${i/m*100}% ${(i+1)/m*100}%`).join()})`)}
+ {const f=fine(p);F=f.k;full.width=off.width=f.w;full.height=off.height=f.h;full.getContext('2d').putImageData(new ImageData(f.d,f.w,f.h),0,0);veil.width=W;veil.height=H}
  paper();palette();side();if(tv)reveal();say(rest.some(r=>r)?'Toque na foto para chegar perto':'');size();fit();cv.setAttribute('aria-label',`${p.nome}. Quadro para pintar. Use as setas para andar, Enter para pintar, mais e menos para o zoom.`);cv.focus({preventScroll:true});if(won())party();
 }
-function paper(){ // 1 pixel por quadradinho; o zoom só estica esta imagem
- off.width=W;off.height=H;const im=og.createImageData(W,H),c=P.cores.map(rgb),u=P.cores.map(pale);
- nums.forEach((n,i)=>{im.data.set(done[i]?c[n-1]:n===sel?[134,134,148]:u[n-1],i*4);im.data[i*4+3]=255});
- og.putImageData(im,0,0);
+function paper(){ // o que falta pintar fica por cima, em cinza; por baixo está a foto nítida
+ const q=veil.getContext('2d'),im=q.createImageData(W,H),u=P.cores.map(pale);
+ nums.forEach((n,i)=>{if(!done[i]){im.data.set(n===sel?[134,134,148]:u[n-1],i*4);im.data[i*4+3]=255}});
+ q.putImageData(im,0,0);og.imageSmoothingEnabled=false;og.drawImage(full,0,0);og.drawImage(veil,0,0,off.width,off.height);
 }
 const NEAR=17,GO=30; // tamanho do quadradinho a partir do qual dá para ler e pintar; e o do zoom automático
 const fitS=()=>Math.min(vw/W,vh/H),maxS=()=>Math.max(56,fitS());
@@ -483,10 +489,10 @@ function pick(n,scroll){
 let stroke=null;
 function dab(i){
  if(done[i]||nums[i]!==sel)return;
- done[i]=1;rest[sel-1]--;stroke.push(i);if(!bucket)blip(sel);og.fillStyle=P.cores[sel-1];og.fillRect(i%W,i/W|0,1,1);
+ done[i]=1;rest[sel-1]--;stroke.push(i);if(!bucket)blip(sel);{const x=i%W*F,y=(i/W|0)*F;og.drawImage(full,x,y,F,F,x,y,F,F)}
 }
 function flood(i){ // pinta de uma vez os de mesmo número ali perto; pula até R-1 quadradinhos de outra cor
- const q=[i],R=W>99?3:1;while(q.length){const c=q.pop();if(done[c]||nums[c]!==sel)continue;dab(c);const x=c%W,y=c/W|0;
+ const q=[i],R=W>99?3:W>70?2:1;while(q.length){const c=q.pop();if(done[c]||nums[c]!==sel)continue;dab(c);const x=c%W,y=c/W|0;
   for(let b=Math.max(0,y-R);b<=Math.min(H-1,y+R);b++)for(let a=Math.max(0,x-R);a<=Math.min(W-1,x+R);a++){const k=b*W+a;if(!done[k]&&nums[k]===sel)q.push(k)}}
 }
 function touch(i){
@@ -612,20 +618,20 @@ const ro=new ResizeObserver(size);ro.observe($('stage'));
 document.fonts?.ready.then(()=>{redraw();if(!$('home').hidden)hero()});
 
 // ---------- Foto da pessoa: tudo acontece neste aparelho ----------
-let img=null,made=null,opt={n:180,k:36};
+let img=null,made=null,opt={n:45,k:14},sharpest=null;
 function sharp(d,n){ // realça os contornos antes de separar as cores
  const o=new Float32Array(d.length);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(let c=0;c<3;c++){let t=0;
   for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)t+=d[(Math.min(n-1,Math.max(0,y+j))*n+Math.min(n-1,Math.max(0,x+i)))*4+c]*(2-Math.abs(i))*(2-Math.abs(j));
   const q=(y*n+x)*4+c;o[q]=Math.max(0,Math.min(255,d[q]+(d[q]-t/16)*.9))}
  return o}
-function convert(n,k){
+function convert(n,k,crisp){
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),w=img.width,h=img.height,s=Math.min(w,h);
  // reduz pela metade várias vezes, para a cor de cada quadradinho ser a média da região
  let z=Math.max(n,Math.min(s,n*8)),src=img,a=[(w-s)/2,(h-s)/2,s];
  for(;;){const t=document.createElement('canvas');t.width=t.height=z;const q=t.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,z,z);q.imageSmoothingQuality='high';q.drawImage(src,a[0],a[1],a[2],a[2],0,0,z,z);src=t;a=[0,0,z];if(z===n)break;z=Math.max(n,z>>1)}
  c.width=c.height=n;x.drawImage(src,0,0);
- const d=sharp(x.getImageData(0,0,n,n).data,n),N=n*n,lab=new Uint8Array(N),near=new Float64Array(N).fill(1/0);
+ const e=x.getImageData(0,0,n,n).data,d=crisp?sharp(e,n):e,N=n*n,lab=new Uint8Array(N),near=new Float64Array(N).fill(1/0);
  let C=[],f=0;
  while(C.length<k){const p=[d[f*4],d[f*4+1],d[f*4+2]];C.push(p);let m=0;
   for(let i=0;i<N;i++){const e=(d[i*4]-p[0])**2+(d[i*4+1]-p[1])**2+(d[i*4+2]-p[2])**2;if(e<near[i])near[i]=e;if(near[i]>m){m=near[i];f=i}}
@@ -641,8 +647,10 @@ function convert(n,k){
 }
 function preview(){
  for(const[f,val]of[['fs',opt.n],['fc',opt.k]])for(const b of $(f).querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===val);
- made=convert(opt.n,opt.k);const c=$('pre'),x=c.getContext('2d'),col=made.cores.map(rgb);c.width=c.height=made.w;
- const im=x.createImageData(made.w,made.w);dec(made).forEach((n,i)=>{im.data.set(col[n-1],i*4);im.data[i*4+3]=255});x.putImageData(im,0,0);
+ if(!sharpest){const f=convert(180,36,true);sharpest={w:180,cores:f.cores,mapa:f.mapa.join('')}}
+ made={...convert(opt.n,opt.k),fino:sharpest};const c=$('pre'),x=c.getContext('2d'),f=fine(made),n=dec(made),z=180/made.w; // metade pintada, metade por pintar
+ for(let i=0;i<32400;i++){const a=i%180,b=i/180|0,q=Math.floor(a/z),l=Math.floor(b/z);if(q+l>made.w*1.05)f.d.set(a%z===0||b%z===0?[176,176,180]:pale(made.cores[n[l*made.w+q]-1]),i*4)}
+ c.width=c.height=180;x.putImageData(new ImageData(f.d,180,180),0,0);
 }
 $('fs').onclick=e=>{const b=e.target.closest('button');if(b){opt.n=+b.dataset.v;preview()}};
 $('fc').onclick=e=>{const b=e.target.closest('button');if(b){opt.k=+b.dataset.v;preview()}};
@@ -651,7 +659,7 @@ $('file').onchange=async()=>{
  const f=$('file').files[0];$('file').value='';if(!f)return;$('err').textContent='';
  const url=URL.createObjectURL(f);
  try{const i=new Image();i.src=url;await i.decode();const m=Math.min(1,1600/Math.min(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
-  c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c;preview();$('dlg').showModal()}
+  c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c;sharpest=null;preview();$('dlg').showModal()}
  catch{$('err').textContent='Não consegui abrir essa foto. Tente uma em JPG ou PNG.'}
  finally{URL.revokeObjectURL(url)}
 };
