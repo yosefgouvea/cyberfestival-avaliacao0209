@@ -202,6 +202,14 @@ h1,h2,#hero strong,.tile b,#lv,#rank,#end>span,#pct,.pop{font-family:Pixel,Jost,
 .tv #tools button{min-height:50px;max-width:none}.tv #tools svg{width:22px}
 .tv #end{padding:16px 20px 18px;gap:8px}.tv #end>span{font-size:28px}.tv #end :is(#elv,#sum),.tv #end>.xp{display:none}
 @media(max-height:500px) and (orientation:landscape){.tv#game{grid-template:auto auto auto 1fr/minmax(0,1fr) min(340px,46vw)}#tv{grid-row:1;height:min(var(--tv,190px),calc(100dvh - 188px))}.tv header{grid-row:2}.tv #tray{grid-column:2;grid-row:3}.tv #tools{grid-column:2;grid-row:4;align-self:start;padding:3px 6px}.tv #end{grid-row:3/-1;padding:6px 12px}.tv #end>span{display:none}}
+/* ===== escolher quantos quadradinhos ===== */
+#siz{width:min(440px,calc(100vw - 24px));padding:18px 16px}#ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#ops button{border:0;padding:8px 8px 12px;background:#ededeb;--k:4px;clip-path:var(--notch);box-shadow:inset 0 -5px 0 rgba(20,20,30,.17);line-height:1.2;font-size:15px}#ops b{display:block;font-size:19px;font-weight:600;margin-top:6px}
+#ops canvas{width:min(100%,21dvh,calc((100dvh - 390px)/2 + 24px));border-radius:0}#ops .on{background:var(--go);color:#fff}#ops :disabled{opacity:.5;cursor:default}#ops button:focus-visible{outline-offset:-6px}
+#sn{margin:10px 0 0;font-size:16px;color:#5a5a62}#sn:empty{display:none}#sx{width:100%;margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:0 16px}.card .chg{border:0;background:none;padding:0;min-height:44px;font-size:15px;font-weight:600;color:var(--go);text-decoration:underline;text-align:left}
+@media(max-height:600px) and (orientation:portrait){#siz{padding:12px 16px}#siz h2{font-size:24px;margin-bottom:8px}#sx{margin-top:8px}}
+@media(max-height:500px) and (orientation:landscape){#siz{width:min(660px,calc(100vw - 24px));padding:12px 16px}#siz h2{margin-bottom:8px}#ops{grid-template-columns:repeat(4,minmax(0,1fr))}#ops canvas{width:min(100%,34dvh)}}
 </style>
 </head>
 <body>
@@ -246,23 +254,27 @@ h1,h2,#hero strong,.tile b,#lv,#rank,#end>span,#pct,.pop{font-family:Pixel,Jost,
  <div id="won" aria-hidden="true"></div>
  <div id="end" hidden><span>Você pintou tudo!</span><p id="sum"></p><div class="xp"><i></i></div><small id="elv"></small><button class="play" id="nextp">Próxima foto</button><button class="pill soft" id="again">Escolher outra foto</button></div>
 </div>
+<dialog id="siz" aria-labelledby="st">
+ <h2 id="st">Quantos quadradinhos?</h2>
+ <div id="ops"></div>
+ <p id="sn" role="status"></p>
+ <button class="pill soft" id="sx">Cancelar</button>
+</dialog>
 <dialog id="dlg" aria-labelledby="dt">
  <h2 id="dt">Sua foto em quadradinhos</h2>
  <canvas id="pre"></canvas>
- <fieldset id="fs"><legend>Quadradinhos</legend><button data-v="36">Poucos<br>1.296</button><button data-v="45">Médio<br>2.025</button><button data-v="60">Muitos<br>3.600</button></fieldset>
- <fieldset id="fc"><legend>Quantidade de cores</legend><button data-v="10">10</button><button data-v="14">14</button><button data-v="20">20</button></fieldset>
+ <fieldset id="fs"><legend>Quadradinhos</legend><button data-v="50">Poucos<br>2.500</button><button data-v="70">Médio<br>4.900</button><button data-v="90">Muitos<br>8.100</button></fieldset>
+ <fieldset id="fc"><legend>Quantidade de cores</legend><button data-v="12">12</button><button data-v="22">22</button><button data-v="30">30</button></fieldset>
  <div class="row"><button class="pill soft" id="no">Cancelar</button><button class="pill" id="yes">Começar a pintar</button></div>
 </dialog>
 <script src="desenhos.js"></script>
-<script src="fotos/hd/indice.js"></script>
-<script src="fotos/q45/indice.js"></script>
+<script src="fotos/p70/indice.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),OLD='pintar-por-numeros',KEY='pintar-por-numeros-2'; // OLD: progresso das versões anteriores; só é lido, nunca alterado, e serve de cópia
-const cv=$('cv'),g=cv.getContext('2d'),off=document.createElement('canvas'),og=off.getContext('2d'); // off: a foto como está agora; full: ela toda pintada; veil: o que falta pintar
-const full=document.createElement('canvas'),veil=document.createElement('canvas');let F=1;
+const cv=$('cv'),g=cv.getContext('2d'),off=document.createElement('canvas'),og=off.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let S={feito:{},fotos:[],pts:0},P=null,W,H,nums,done,tot,rest,sel=1,past=[],bucket=false;
+let S={feito:{},fotos:[],pts:0,tam:{},pref:0},P=null,W,H,nums,done,tot,rest,sel=1,past=[],bucket=false;
 let v={s:1,x:0,y:0},vw=0,vh=0,cur=0,showCur=false,ring=null,bad=null,raf=0,anim=0,msgT=0;
 
 const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
@@ -272,27 +284,27 @@ const dark=h=>wl(h)>.179; // fundo claro o bastante para número preto: dá semp
 const dec=p=>Uint8Array.from(p.mapa.join(''),c=>c.charCodeAt(0)-48);
 // Progresso guardado: "f" = tudo pintado; "b"+letras = 6 quadradinhos por letra; "0101…" = formato antigo, ainda aceito.
 const pack=d=>{if(!d.includes(0))return'f';let t='b';for(let i=0;i<d.length;i+=6){let k=0;for(let j=0;j<6;j++)k|=(d[i+j]||0)<<j;t+=String.fromCharCode(48+k)}return t};
+const sizeOf=s=>[35,45,50,64,70,72,80,90,100,110,120,180].find(w=>s[0]==='b'?Math.ceil(w*w/6)+1===s.length:w*w===s.length); // lado da foto quando foi pintada
 const got=p=>{
  const n=p.w*p.mapa.length,s=S.feito[p.id],d=new Uint8Array(n);if(typeof s!=='string')return d;
  if(s==='f')d.fill(1);
  else if(s[0]==='b'&&s.length===Math.ceil(n/6)+1)for(let i=0;i<n;i++)d[i]=s.charCodeAt(1+(i/6|0))-48>>i%6&1;
  else if(s.length===n)for(let i=0;i<n;i++)d[i]=+(s[i]==='1');
  else{ // pintada quando a foto tinha outra quantidade: tudo o que já estava pintado continua pintado
-  const b=s[0]==='b',w=[64,72,80,90,100,110,120,180].find(w=>b?Math.ceil(w*w/6)+1===s.length:w*w===s.length);
-  if(w)for(let j=0;j<w*w;j++)if(b?s.charCodeAt(1+(j/6|0))-48>>j%6&1:s[j]==='1')d[Math.floor(((j/w|0)+.5)*p.w/w)*p.w+Math.floor((j%w+.5)*p.w/w)]=1;
+  const b=s[0]==='b',w=sizeOf(s),m=p.w;
+  if(w){const o=j=>b?s.charCodeAt(1+(j/6|0))-48>>j%6&1:+(s[j]==='1'),to=(k,a,b)=>Math.floor((k%a+.5)*b/a)+Math.floor(((k/a|0)+.5)*b/a)*b;
+   for(let j=0;j<w*w;j++)if(o(j))d[to(j,w,m)]=1;
+   if(w<m)for(let i=0;i<n;i++)if(o(to(i,m,w)))d[i]=1}
  }
  return d};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 const save=()=>{delete S.feito[P.id];if(done.includes(1))S.feito[P.id]=pack(done);return store()}; // regravar por último = pintada mais recentemente
 const rows=p=>({...p,mapa:p.mapa.match(RegExp(`.{${p.w}}`,'g'))});
-// Cada foto tem dois mapas: poucos quadradinhos grandes para pintar (w, cores, mapa) e o detalhe nítido que aparece ao pintar (fino).
-const join=(p,q)=>q?rows({...p,w:Math.sqrt(q[1].length),cores:q[0],mapa:q[1],fino:{w:p.w,cores:p.cores,mapa:p.mapa}}):rows(p);
-const fine=p=>{const f=p.fino||{w:p.w,cores:p.cores,mapa:p.mapa.join('')},h=f.mapa.length/f.w,col=f.cores.map(rgb),d=new Uint8ClampedArray(f.mapa.length*4);for(let i=0;i<f.mapa.length;i++){d.set(col[f.mapa.charCodeAt(i)-49],i*4);d[i*4+3]=255}return{w:f.w,h,d,k:f.w/p.w}};
-const INI=(window.PRIMEIRAS||[]).map(p=>join(p,window.PINTAR?.[p.id])),FAST=DESENHOS.filter(p=>p.w<50); // as seis primeiras fotos viram uma categoria
+const INI=(window.PRIMEIRAS||[]).map(rows),FAST=DESENHOS.filter(p=>p.w<50); // as seis primeiras fotos viram uma categoria
 const CATS=[...(window.CATEGORIAS||[]).map(c=>({...c,capa:rows(c.capa)})),{id:'foto',nome:'Primeiras fotos',n:INI.length,capa:INI[3]}];
 const lots={foto:Promise.resolve(INI)}; // categorias já carregadas
-const load=id=>lots[id]||=Promise.all(['hd','q45'].map(d=>fetch(`fotos/${d}/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})))
- .then(([l,q])=>l.map(p=>join(p,q[p.id]))).catch(e=>{delete lots[id];throw e});
+const load=id=>lots[id]||=fetch(`fotos/p70/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
+ .then(l=>l.map(rows)).catch(e=>{delete lots[id];throw e});
 const own=id=>S.fotos.find(p=>p.id===id)||INI.find(p=>p.id===id)||FAST.find(p=>p.id===id);
 const find=async id=>{const p=own(id),c=id.split('-')[0];return p||(CATS.some(k=>k.id===c)?(await load(c)).find(q=>q.id===id):undefined)};
 const pale=c=>{const l=205+lum(c)*.196|0;return[l,l,l]};
@@ -328,28 +340,32 @@ function pop(x,y,t){const e=document.createElement('b');e.className='pop';e.text
 
 // ---------- Galeria ----------
 function thumb(c,p){
- const f=fine(p),d=c.cor?null:got(p),x=c.getContext('2d');c.width=f.w;c.height=f.h;
- if(d&&d.includes(0))for(let i=0;i<f.w*f.h;i++)if(!d[Math.floor((i/f.w|0)/f.k)*p.w+Math.floor(i%f.w/f.k)]){const o=i*4,l=90+(f.d[o]*.3+f.d[o+1]*.59+f.d[o+2]*.11)*.62|0;f.d[o]=f.d[o+1]=f.d[o+2]=l}
- x.putImageData(new ImageData(f.d,f.w,f.h),0,0);
+ const n=dec(p),d=got(p),w=p.w,h=p.mapa.length,x=c.getContext('2d');c.width=w;c.height=h;
+ const im=x.createImageData(w,h),col=p.cores.map(rgb),gr=p.cores.map(k=>{const l=90+lum(k)*.62|0;return[l,l,l]});
+ n.forEach((k,i)=>{im.data.set(d[i]||c.cor?col[k-1]:gr[k-1],i*4);im.data[i*4+3]=255});x.putImageData(im,0,0);
 }
 const lazy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){lazy.unobserve(e.target);thumb(e.target,e.target.foto)}},{rootMargin:'400px'}); // só desenha o que está perto da tela
 let C=null,seen='',at={home:0,cat:0}; // categoria aberta e rolagem de cada tela
 const refocus=(box,id)=>{const c=[...box.querySelectorAll('.card,.tile')].find(k=>k.dataset.id===id);(c?.querySelector('.open')||c)?.focus({preventScroll:true});return!!c};
 const show=id=>{for(const i of['home','cat','game'])$(i).hidden=i!==id};
+// quanto já foi pintado, contado no tamanho que a pessoa escolheu
+const part=p=>{const s=S.feito[p.id];if(!s)return 0;if(s==='f')return 1;const d=got(p),w=sizeOf(s);if(s[0]!=='b'||!w||w===p.w)return d.reduce((a,b)=>a+b,0)/d.length;
+ let t=0;for(let i=1;i<s.length;i++)for(let k=s.charCodeAt(i)-48;k;k&=k-1)t++;return t/(w*w)};
 function put(el,list,back){el.replaceChildren(...list.map(p=>{
- const d=got(p),t=d.reduce((a,b)=>a+b,0),q=Math.floor(t/d.length*100),mine=S.fotos.includes(p);
+ const t=part(p),q=Math.floor(t*100),mine=S.fotos.includes(p),many=sizable(p);
  const card=document.createElement('div');card.className='card';
- card.innerHTML=`<button class="open"><div class="pic"><canvas></canvas>${t===d.length?`<div class="tick">${OK}</div>`:t?`<div class="bar"><i style="width:${q}%"></i></div>`:''}</div><span></span><small>${t===d.length?'Pronto':t?q+'% pintado':d.length.toLocaleString('pt-BR')+' quadradinhos'}</small></button>${mine||t?`<button class="del">${mine?'Apagar':'Recomeçar'}</button>`:''}`;
+ card.innerHTML=`<button class="open"><div class="pic"><canvas></canvas>${t===1?`<div class="tick">${OK}</div>`:t?`<div class="bar"><i style="width:${q}%"></i></div>`:''}</div><span></span><small>${t===1?'Pronto':t?q+'% pintado':many?'Você escolhe o tamanho':(p.w*p.mapa.length).toLocaleString('pt-BR')+' quadradinhos'}</small></button>${mine||t?`<div class="acts">${many&&t<1?'<button class="chg">Mudar tamanho</button>':''}<button class="del">${mine?'Apagar':'Recomeçar'}</button></div>`:''}`;
  card.querySelector('span').textContent=p.nome;const c=card.querySelector('canvas');c.foto=p;c.cor=!t;lazy.observe(c); // ainda não começada: mostra a foto colorida, para dar vontade
- card.dataset.id=p.id;card.querySelector('.open').onclick=()=>{at[C?'cat':'home']=scrollY;seen=p.id;play(p)};
+ card.dataset.id=p.id;card.querySelector('.open').onclick=()=>{at[C?'cat':'home']=scrollY;seen=p.id;go(p)};
+ const e=card.querySelector('.chg');if(e){e.setAttribute('aria-label','Mudar tamanho de '+p.nome);e.onclick=()=>{at[C?'cat':'home']=scrollY;seen=p.id;ask(p)}}
  const b=card.querySelector('.del');
  const word=(t,on)=>{b.textContent=t;b.setAttribute('aria-label',t+' '+p.nome);b.classList.toggle('sure',on)};if(b)word(b.textContent,false);
  if(b)b.onclick=()=>{if(!b.classList.contains('sure')){word(mine?`Apagar ${p.nome}?`:'Apagar o que pintei?',true);setTimeout(()=>word(mine?'Apagar':'Recomeçar',false),5000);return}
-  delete S.feito[p.id];if(mine)S.fotos=S.fotos.filter(f=>f!==p);store();at[C?'cat':'home']=scrollY;back()};
+  delete S.feito[p.id];delete S.tam[p.id];if(mine)S.fotos=S.fotos.filter(f=>f!==p);store();at[C?'cat':'home']=scrollY;back()};
  return card}))}
 const TODAY=(d=>CATS[(Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)+5)%(CATS.length-1)]?.capa)(new Date())||INI[3]; // muda a cada dia
 function hero(){ // a foto de hoje, com um canto ainda por pintar
- const T=TODAY,p=T.fino?rows({...T,...T.fino}):T,c=$('hero').querySelector('canvas'),x=c.getContext('2d'),k=Math.min(devicePixelRatio||1,3),W=c.clientWidth*k,H=c.clientHeight*k;if(!W)return;
+ const p=TODAY,c=$('hero').querySelector('canvas'),x=c.getContext('2d'),k=Math.min(devicePixelRatio||1,3),W=c.clientWidth*k,H=c.clientHeight*k;if(!W)return;
  c.width=W;c.height=H;const n=dec(p),w=p.w,z=W/w,cols=Math.ceil(W/z),rws=Math.ceil(H/z),ox=(w-cols)>>1,oy=Math.max(0,(w-rws)>>1);
  const at2=(q,r)=>n[Math.min(w-1,Math.max(0,r+oy))*w+Math.min(w-1,Math.max(0,q+ox))],G=Math.max(2,Math.round(22*k/z)); // blocos maiores no canto por pintar, para o número aparecer
  for(let r=0;r<rws;r++)for(let q=0;q<cols;q++){x.fillStyle=p.cores[at2(q,r)-1];x.fillRect(Math.floor(q*z),Math.floor(r*z),Math.ceil(z)+1,Math.ceil(z)+1)}
@@ -357,7 +373,7 @@ function hero(){ // a foto de hoje, com um canto ainda por pintar
  for(let r=0;r<rws;r+=G)for(let q=cols-G;q>-G;q-=G)if(q/cols-r/rws*.95+(q*7+r*13)%5*.03>.5){const m=at2(q+(G>>1),r+(G>>1)),X=q*z,Y=r*z,e=z*G;
   x.fillStyle=`rgb(${pale(p.cores[m-1])})`;x.fillRect(X,Y,e+1,e+1);x.strokeRect(X,Y,e,e);x.fillStyle='#3a3a42';x.fillText(m,X+e/2,Y+e*.54)}
  $('hero').querySelector('strong').textContent=p.nome;
- $('hero').onclick=()=>{at.home=scrollY;seen='';find(p.id).then(q=>q&&play(q),()=>{$('err').textContent='Não consegui abrir a foto de hoje. Confira a internet e tente de novo.'})};
+ $('hero').onclick=()=>{at.home=scrollY;seen='';find(p.id).then(q=>q&&go(q),()=>{$('err').textContent='Não consegui abrir a foto de hoje. Confira a internet e tente de novo.'})};
 }
 function party(){
  if(!past.length){$('won').replaceChildren()}
@@ -406,6 +422,27 @@ function cat(c){
   ()=>{if(end()){$('g4').replaceChildren();$('cinfo').textContent='';$('cerr').hidden=false}});
 }
 
+// ---------- Quantos quadradinhos ----------
+const LEVELS=[[35,'Bem fácil'],[50,'Fácil'],[70,'Médio'],[110,'Difícil']];
+const sizable=p=>!S.fotos.includes(p)&&!FAST.includes(p);
+const more={}; // outros tamanhos de cada foto; o de 70 já vem com a categoria
+const extra=id=>more[id]||=fetch(`fotos/tam/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete more[id];throw e});
+const sized=async(p,w)=>{if(w===p.w)return p;const[cores,mapa]=(await extra(p.id))[w];return rows({...p,w,cores,mapa})};
+let turn=0; // só vale o último toque
+function go(p){ // foto nova: pergunta o tamanho; começada: abre no tamanho em que estava
+ const s=S.feito[p.id];if(!sizable(p))return play(p);if(!s)return ask(p);
+ const o=s==='f'?S.tam[p.id]:sizeOf(s),w=LEVELS.some(l=>l[0]===o)?o:p.w,me=++turn,was=P;
+ sized(p,w).then(q=>{if(me===turn&&P===was)play(q)},()=>{if(me===turn&&P===was)ask(p)});
+}
+function ask(p){
+ const me=++turn,s=S.feito[p.id],now=s&&s!=='f'?sizeOf(s):S.pref||50;$('sn').textContent=s&&s!=='f'?'O que você já pintou continua pintado.':'';
+ $('ops').replaceChildren(...LEVELS.map(([w,t])=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=1;c.cor=true;b.dataset.w=w;b.disabled=true;b.className=w===now?'on':'';b.append(c);b.insertAdjacentHTML('beforeend',`<b>${t}</b>${br(w*w)}`);
+  sized(p,w).then(q=>{if(me!==turn)return;thumb(c,q);b.disabled=false;b.onclick=()=>{turn++;S.tam[p.id]=S.pref=w;store();$('siz').close();play(q)}},()=>{if(me===turn)$('sn').textContent='Sem internet, só o tamanho Médio abre agora.'});
+  return b}));
+ if(!$('siz').open)$('siz').showModal();
+}
+$('sx').onclick=()=>$('siz').close();$('siz').addEventListener('close',()=>{turn++});
+
 // ---------- Jogo ----------
 function play(p){
  P=p;S.cur=p.id;W=p.w;H=p.mapa.length;nums=dec(p);done=got(p);past=[];ring=bad=null;bucket=false;cur=0;showCur=false;
@@ -413,13 +450,12 @@ function play(p){
  sel=rest.findIndex(r=>r)+1||1;
  show('game');$('won').replaceChildren();$('fill').setAttribute('aria-pressed','false');
  $('sheet').hidden=false;{const m=p.cores.length;$('bar').style.setProperty('--mix',`linear-gradient(90deg,${p.cores.map((c,i)=>`${c} ${i/m*100}% ${(i+1)/m*100}%`).join()})`)}
- {const f=fine(p);F=f.k;full.width=off.width=f.w;full.height=off.height=f.h;full.getContext('2d').putImageData(new ImageData(f.d,f.w,f.h),0,0);veil.width=W;veil.height=H}
  paper();palette();side();if(tv)reveal();say(rest.some(r=>r)?'Toque na foto para chegar perto':'');size();fit();cv.setAttribute('aria-label',`${p.nome}. Quadro para pintar. Use as setas para andar, Enter para pintar, mais e menos para o zoom.`);cv.focus({preventScroll:true});if(won())party();
 }
-function paper(){ // o que falta pintar fica por cima, em cinza; por baixo está a foto nítida
- const q=veil.getContext('2d'),im=q.createImageData(W,H),u=P.cores.map(pale);
- nums.forEach((n,i)=>{if(!done[i]){im.data.set(n===sel?[134,134,148]:u[n-1],i*4);im.data[i*4+3]=255}});
- q.putImageData(im,0,0);og.imageSmoothingEnabled=false;og.drawImage(full,0,0);og.drawImage(veil,0,0,off.width,off.height);
+function paper(){ // 1 pixel por quadradinho; o zoom só estica esta imagem
+ off.width=W;off.height=H;const im=og.createImageData(W,H),c=P.cores.map(rgb),u=P.cores.map(pale);
+ nums.forEach((n,i)=>{im.data.set(done[i]?c[n-1]:n===sel?[134,134,148]:u[n-1],i*4);im.data[i*4+3]=255});
+ og.putImageData(im,0,0);
 }
 const NEAR=17,GO=30; // tamanho do quadradinho a partir do qual dá para ler e pintar; e o do zoom automático
 const fitS=()=>Math.min(vw/W,vh/H),maxS=()=>Math.max(56,fitS());
@@ -489,10 +525,10 @@ function pick(n,scroll){
 let stroke=null;
 function dab(i){
  if(done[i]||nums[i]!==sel)return;
- done[i]=1;rest[sel-1]--;stroke.push(i);if(!bucket)blip(sel);{const x=i%W*F,y=(i/W|0)*F;og.drawImage(full,x,y,F,F,x,y,F,F)}
+ done[i]=1;rest[sel-1]--;stroke.push(i);if(!bucket)blip(sel);og.fillStyle=P.cores[sel-1];og.fillRect(i%W,i/W|0,1,1);
 }
 function flood(i){ // pinta de uma vez os de mesmo número ali perto; pula até R-1 quadradinhos de outra cor
- const q=[i],R=W>99?3:W>70?2:1;while(q.length){const c=q.pop();if(done[c]||nums[c]!==sel)continue;dab(c);const x=c%W,y=c/W|0;
+ const q=[i],R=W>99?3:W>=60?2:1;while(q.length){const c=q.pop();if(done[c]||nums[c]!==sel)continue;dab(c);const x=c%W,y=c/W|0;
   for(let b=Math.max(0,y-R);b<=Math.min(H-1,y+R);b++)for(let a=Math.max(0,x-R);a<=Math.min(W-1,x+R);a++){const k=b*W+a;if(!done[k]&&nums[k]===sel)q.push(k)}}
 }
 function touch(i){
@@ -575,7 +611,7 @@ cv.addEventListener('keydown',e=>{
  else if((e.key==='Enter'||e.key===' ')&&!stroke&&!won()){e.preventDefault();showCur=true;stroke=[];touch(cur);endStroke()}
 });
 addEventListener('keydown',e=>{
- if(!P||$('dlg').open||e.target.id==='grip')return;
+ if(!P||$('dlg').open||$('siz').open||e.target.id==='grip')return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
  else if(e.ctrlKey||e.metaKey||e.altKey)return;
  else if(e.key==='+'||e.key==='=')$('more').click();else if(e.key==='-')$('less').click();
@@ -609,7 +645,7 @@ $('film').onclick=()=>{space(!tv);keep()};
 $('back').onclick=$('again').onclick=()=>{endStroke();C?cat(C):home()};
 $('nextp').onclick=async()=>{ // a próxima ainda não terminada da mesma categoria
  const p=P,l=FAST.includes(p)?FAST:S.fotos.includes(p)?S.fotos:await load(p.id.split('-')[0]).catch(()=>[]),i=l.findIndex(q=>q.id===p.id);
- const n=[...l.slice(i+1),...l.slice(0,Math.max(0,i))].find(q=>S.feito[q.id]!=='f'&&(!C||!want||want[0]==='#'||base(q)===want));if(P!==p)return;n?(seen=n.id,play(n)):$('again').click()};
+ const n=[...l.slice(i+1),...l.slice(0,Math.max(0,i))].find(q=>S.feito[q.id]!=='f'&&(!C||!want||want[0]==='#'||base(q)===want));if(P!==p)return;n?(seen=n.id,go(n)):$('again').click()};
 const sound=()=>{$('snd').setAttribute('aria-pressed',!mute)};sound();
 $('snd').onclick=()=>{mute=!mute;try{mute?localStorage.setItem('pintar-sem-som','1'):localStorage.removeItem('pintar-sem-som')}catch{}sound();if(!mute){wake();setTimeout(()=>tune([659,880]),60)}};
 $('cback').onclick=()=>{seen=C.id;home()};$('cretry').onclick=()=>cat(C);
@@ -618,20 +654,20 @@ const ro=new ResizeObserver(size);ro.observe($('stage'));
 document.fonts?.ready.then(()=>{redraw();if(!$('home').hidden)hero()});
 
 // ---------- Foto da pessoa: tudo acontece neste aparelho ----------
-let img=null,made=null,opt={n:45,k:14},sharpest=null;
+let img=null,made=null,opt={n:70,k:22};
 function sharp(d,n){ // realça os contornos antes de separar as cores
  const o=new Float32Array(d.length);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(let c=0;c<3;c++){let t=0;
   for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)t+=d[(Math.min(n-1,Math.max(0,y+j))*n+Math.min(n-1,Math.max(0,x+i)))*4+c]*(2-Math.abs(i))*(2-Math.abs(j));
   const q=(y*n+x)*4+c;o[q]=Math.max(0,Math.min(255,d[q]+(d[q]-t/16)*.9))}
  return o}
-function convert(n,k,crisp){
+function convert(n,k){
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),w=img.width,h=img.height,s=Math.min(w,h);
  // reduz pela metade várias vezes, para a cor de cada quadradinho ser a média da região
  let z=Math.max(n,Math.min(s,n*8)),src=img,a=[(w-s)/2,(h-s)/2,s];
  for(;;){const t=document.createElement('canvas');t.width=t.height=z;const q=t.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,z,z);q.imageSmoothingQuality='high';q.drawImage(src,a[0],a[1],a[2],a[2],0,0,z,z);src=t;a=[0,0,z];if(z===n)break;z=Math.max(n,z>>1)}
  c.width=c.height=n;x.drawImage(src,0,0);
- const e=x.getImageData(0,0,n,n).data,d=crisp?sharp(e,n):e,N=n*n,lab=new Uint8Array(N),near=new Float64Array(N).fill(1/0);
+ const d=sharp(x.getImageData(0,0,n,n).data,n),N=n*n,lab=new Uint8Array(N),near=new Float64Array(N).fill(1/0);
  let C=[],f=0;
  while(C.length<k){const p=[d[f*4],d[f*4+1],d[f*4+2]];C.push(p);let m=0;
   for(let i=0;i<N;i++){const e=(d[i*4]-p[0])**2+(d[i*4+1]-p[1])**2+(d[i*4+2]-p[2])**2;if(e<near[i])near[i]=e;if(near[i]>m){m=near[i];f=i}}
@@ -647,10 +683,8 @@ function convert(n,k,crisp){
 }
 function preview(){
  for(const[f,val]of[['fs',opt.n],['fc',opt.k]])for(const b of $(f).querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===val);
- if(!sharpest){const f=convert(180,36,true);sharpest={w:180,cores:f.cores,mapa:f.mapa.join('')}}
- made={...convert(opt.n,opt.k),fino:sharpest};const c=$('pre'),x=c.getContext('2d'),f=fine(made),n=dec(made),z=180/made.w; // metade pintada, metade por pintar
- for(let i=0;i<32400;i++){const a=i%180,b=i/180|0,q=Math.floor(a/z),l=Math.floor(b/z);if(q+l>made.w*1.05)f.d.set(a%z===0||b%z===0?[176,176,180]:pale(made.cores[n[l*made.w+q]-1]),i*4)}
- c.width=c.height=180;x.putImageData(new ImageData(f.d,180,180),0,0);
+ made=convert(opt.n,opt.k);const c=$('pre'),x=c.getContext('2d'),col=made.cores.map(rgb);c.width=c.height=made.w;
+ const im=x.createImageData(made.w,made.w);dec(made).forEach((n,i)=>{im.data.set(col[n-1],i*4);im.data[i*4+3]=255});x.putImageData(im,0,0);
 }
 $('fs').onclick=e=>{const b=e.target.closest('button');if(b){opt.n=+b.dataset.v;preview()}};
 $('fc').onclick=e=>{const b=e.target.closest('button');if(b){opt.k=+b.dataset.v;preview()}};
@@ -659,7 +693,7 @@ $('file').onchange=async()=>{
  const f=$('file').files[0];$('file').value='';if(!f)return;$('err').textContent='';
  const url=URL.createObjectURL(f);
  try{const i=new Image();i.src=url;await i.decode();const m=Math.min(1,1600/Math.min(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
-  c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c;sharpest=null;preview();$('dlg').showModal()}
+  c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c;preview();$('dlg').showModal()}
  catch{$('err').textContent='Não consegui abrir essa foto. Tente uma em JPG ou PNG.'}
  finally{URL.revokeObjectURL(url)}
 };
@@ -687,9 +721,9 @@ if(!window.claude&&self===top&&isSecureContext){
 const start=d=>{
  let s=null;for(const k of[KEY,OLD])if(!s?.feito)try{s=JSON.parse(localStorage.getItem(k))}catch{}
  if(!s?.feito)s=d?.feito?d:null;
- if(s&&typeof s.feito==='object')S={feito:s.feito,fotos:Array.isArray(s.fotos)?s.fotos:[],pts:s.pts};
+ if(s&&typeof s.feito==='object')S={feito:s.feito,fotos:Array.isArray(s.fotos)?s.fotos:[],pts:s.pts,tam:s.tam||{},pref:s.pref||0};
  for(const k in S.feito){const t=S.feito[k];if(/^[01]{9,}$/.test(t))S.feito[k]=pack(Uint8Array.from(t))} // encurta o formato antigo
- home();points();if(d?.aberto)find(d.aberto).then(p=>p&&play(p),()=>{})};
+ home();points();if(d?.aberto)find(d.aberto).then(p=>p&&go(p),()=>{})};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{const f={feito:S.feito,fotos:S.fotos,aberto:P?.id||null};return JSON.stringify(f).length<60000?f:{aberto:f.aberto}});
 hot?.ready?hot.ready(start):start(hot?.data);
